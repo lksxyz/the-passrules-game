@@ -1,6 +1,8 @@
 # Passrules
 
-A Devvit web game built on Reddit's developer platform.
+A daily password-deduction game for Reddit. Each UTC day gives ten passwords — five pass every hidden rule, five break at least one — and players pick the rule cards that explain all ten.
+
+Built with Devvit Web, React, Hono, Tailwind, and TypeScript.
 
 - [Devvit](https://developers.reddit.com/): Platform for building apps and games on Reddit
 - [Vite](https://vite.dev/): Client bundling
