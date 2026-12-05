@@ -447,8 +447,9 @@ export const Game = () => {
             </div>
 
             <p className="mt-3 text-sm leading-6 text-[#625b4d]">
-              Some cards are decoys. Select exactly {daily.ruleCount}. Wrong
-              guesses show how many picks are part of the answer; keep trying.
+              Some cards are decoys. Select exactly {daily.ruleCount} rules that
+              explain all ten samples. Wrong guesses show how many picks are
+              part of the answer; keep trying.
             </p>
 
             {feedback ? (
