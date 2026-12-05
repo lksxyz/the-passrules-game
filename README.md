@@ -21,8 +21,12 @@ A Devvit web game built on Reddit's developer platform.
 
 - `src/client/splash.html` + `splash.tsx`: inline post view shown in the feed
 - `src/client/game.html` + `game.tsx`: expanded view
+- `src/client/game`: game screen, API client, and sound hook
+- `src/shared/game`: pure daily rule engine and API types
+- `src/server/routes/game.ts`: `GET /api/daily` and `POST /api/guess`
 - `src/server`: Hono server, menu actions, and triggers
-- `devvit.json`: Devvit entrypoints, menu items, forms, and triggers
+- `public/assets/kenney`: Kenney UI sprites, font, and sounds (CC0)
+- `devvit.json`: Devvit entrypoints, menu items, and triggers
 
 ## Commands
 
@@ -32,6 +36,7 @@ A Devvit web game built on Reddit's developer platform.
 - `pnpm run launch`: Publish for review
 - `pnpm run login`: Log the CLI into Reddit
 - `pnpm run test:types`: Type check
+- `pnpm run test:unit`: Run Vitest and fast-check tests
 - `pnpm run lint`: Lint with oxlint
 - `pnpm run fmt`: Format with oxfmt
 - `pnpm run fmt:check`: Check formatting without writing

@@ -168,3 +168,45 @@ export const createPresetRules = (): Rule[] => [
   hasUppercase(),
   hasSymbol(),
 ];
+
+export const createDecoyCandidates = (rng: Rng): Rule[] => {
+  const candidates = TEMPLATES.map((template) => template.build(rng));
+  candidates.push(
+    minLength(8),
+    minLength(9),
+    minLength(10),
+    minLength(12),
+    maxLength(6),
+    maxLength(8),
+    maxLength(10),
+    maxLength(14),
+    minDigits(1),
+    minDigits(2),
+    minDigits(3),
+    minDigits(4),
+    minSymbols(1),
+    minSymbols(3),
+    minCharacterClasses(2)
+  );
+  return candidates;
+};
+
+export const createGuaranteedDecoys = (
+  passingSamples: readonly string[]
+): Rule[] => {
+  const lengths = passingSamples.map((password) => password.length);
+  const longest = Math.max(...lengths);
+  const shortest = Math.min(...lengths);
+  const maxDigits = Math.max(
+    ...passingSamples.map((password) => (password.match(/[0-9]/g) ?? []).length)
+  );
+  const maxSymbols = Math.max(...passingSamples.map(countSymbols));
+
+  return [
+    minLength(longest + 1),
+    maxLength(Math.max(0, shortest - 1)),
+    minDigits(maxDigits + 1),
+    minSymbols(maxSymbols + 1),
+    minCharacterClasses(5),
+  ];
+};

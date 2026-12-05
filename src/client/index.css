@@ -1,1 +1,184 @@
 @import 'tailwindcss';
+
+@font-face {
+  font-family: 'Kenney Future';
+  src: url('/assets/kenney/kenney-future.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: #f2ede2;
+}
+
+.font-kenney {
+  font-family: 'Kenney Future', ui-sans-serif, system-ui, sans-serif;
+}
+
+.panel {
+  background: #fffdf7;
+  border: 2px solid #d8cfbd;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #cabfa9;
+}
+
+.kenney-button {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  color: #fff;
+  font-family: 'Kenney Future', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.75rem;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  transition:
+    filter 120ms ease,
+    transform 120ms ease;
+}
+
+.kenney-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.kenney-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.kenney-button:focus-visible {
+  outline: 3px solid #2f6fdb;
+  outline-offset: 2px;
+}
+
+.kenney-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.75);
+  opacity: 0.55;
+}
+
+.kenney-button--blue {
+  background-image: url('/assets/kenney/buttons/blue.png');
+}
+
+.kenney-button--green {
+  background-image: url('/assets/kenney/buttons/green.png');
+}
+
+.kenney-button--grey {
+  background-image: url('/assets/kenney/buttons/grey.png');
+}
+
+.kenney-button--small {
+  font-size: 0.8rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 1rem;
+}
+
+.sample-chip {
+  background-image: url('/assets/kenney/ui/input.png');
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 8px;
+  color: #2b2a26;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  padding: 0.7rem 0.9rem;
+  text-align: center;
+}
+
+.sample-chip--pass {
+  color: #1f6b3a;
+}
+
+.sample-chip--fail {
+  color: #9b2c2c;
+}
+
+.rule-card {
+  background: #fffdf7;
+  border: 2px solid #d8cfbd;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #d8cfbd;
+  color: #3a362e;
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-height: 4.25rem;
+  padding: 0.9rem 2.25rem 0.9rem 0.9rem;
+  position: relative;
+  text-align: left;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.rule-card:hover:not(:disabled) {
+  border-color: #a9c3f0;
+  transform: translateY(-1px);
+}
+
+.rule-card:active:not(:disabled) {
+  box-shadow: 0 1px 0 #d8cfbd;
+  transform: translateY(1px);
+}
+
+.rule-card:focus-visible {
+  outline: 3px solid #2f6fdb;
+  outline-offset: 2px;
+}
+
+.rule-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.rule-card[aria-pressed='true'] {
+  background: #eaf2ff;
+  border-color: #2f6fdb;
+  box-shadow: 0 3px 0 #2f6fdb;
+  opacity: 1;
+}
+
+.rule-card[aria-pressed='true']::after {
+  background: url('/assets/kenney/icons/check.png') center / contain no-repeat;
+  content: '';
+  height: 18px;
+  position: absolute;
+  right: 0.65rem;
+  top: 0.65rem;
+  width: 20px;
+}
+
+.shake {
+  animation: shake 320ms ease;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}

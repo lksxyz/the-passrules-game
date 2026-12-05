@@ -13,3 +13,8 @@ export type DailySamples = {
   pass: string[];
   fail: string[];
 };
+
+export type DailyCard = {
+  id: string;
+  description: string;
+};

@@ -32,6 +32,18 @@ _Avoid_: salah, invalid
 A rule is feasible when at least one candidate passes it and at least one candidate fails it.
 _Avoid_: validitas, coverage
 
+**Kartu Aturan**:
+One candidate rule shown to the player. The day's cards mix active rules with decoys.
+_Avoid_: opsi, pilihan
+
+**Pengecoh**:
+A card whose rule is not active for the day and is contradicted by at least one passing sample.
+_Avoid_: jebakan, palsu
+
+**Tebakan**:
+A submitted selection of rule cards. A wrong guess increases the day's wrong-guess score.
+_Avoid_: jawaban, attempt
+
 **Tingkat Kesulitan**:
 The internal grouping of a rule as easy, medium, or hard. Each day mixes the three levels; the level is never shown to players.
 _Avoid_: level, difficulty

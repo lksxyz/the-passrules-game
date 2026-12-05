@@ -15,6 +15,8 @@ You are writing a Devvit web application that will be executed on Reddit.com.
   - Entrypoints:
     - `game.html`: The main React entry point (Expanded View).
     - `splash.html`: The initial React entry point (Inline View). This will be shown in the reddit.com feed. Please keep it fast and keep heavy dependencies inside of `game.html`
+- `/src/shared`: **Shared Code** with no platform imports.
+  - `game/`: pure daily puzzle engine, candidate pool, and API types
 
 ## Frontend
 

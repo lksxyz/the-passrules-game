@@ -6,19 +6,41 @@ import { createRoot } from 'react-dom/client';
 
 export const Splash = () => {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white px-6 text-center dark:bg-gray-900">
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-        The Passrules Game
-      </h1>
-      <p className="max-w-md text-base text-gray-600 dark:text-gray-300">
-        Hey {context.username ?? 'user'} — ready to play?
-      </p>
-      <button
-        className="rounded-full bg-[#d93900] px-6 py-2.5 font-medium text-white transition-colors hover:bg-[#c23300] dark:bg-orange-600 dark:hover:bg-orange-700"
-        onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
-      >
-        Play
-      </button>
+    <main className="flex min-h-screen items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
+      <section className="panel w-full max-w-md p-8 text-center">
+        <img
+          src="/assets/kenney/icons/star.png"
+          alt=""
+          className="mx-auto h-12 w-auto"
+        />
+        <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a8170]">
+          Daily password puzzle
+        </p>
+        <h1 className="font-kenney mt-2 text-3xl">Tebak Aturan</h1>
+        <p className="mt-3 text-sm leading-6 text-[#5c564a]">
+          10 passwords. 5 pass. 5 fail. Find the hidden rules.
+        </p>
+        <p className="mt-1 text-xs text-[#8a8170]">
+          Hey {context.username ?? 'player'}.
+        </p>
+        <button
+          type="button"
+          onClick={(event) => {
+            void new Audio('/assets/kenney/sounds/click.ogg')
+              .play()
+              .catch(() => {
+                // Audio may be blocked before the first interaction.
+              });
+            requestExpandedMode(event.nativeEvent, 'game');
+          }}
+          className="kenney-button kenney-button--blue mt-6 w-full"
+        >
+          Play today's puzzle
+        </button>
+        <p className="mt-4 text-[11px] text-[#9a917f]">
+          One puzzle per day · resets at 00:00 UTC
+        </p>
+      </section>
     </main>
   );
 };
