@@ -1,4 +1,4 @@
-# Guess the Rules
+# Passrules
 
 Daily password-rule puzzle for Reddit. Players see ten example passwords and infer the hidden rules that separate the passing ones from the failing ones.
 

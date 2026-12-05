@@ -38,6 +38,14 @@ body {
   font-family: 'Kenney Future', ui-sans-serif, system-ui, sans-serif;
 }
 
+.game-title {
+  font-family: 'Kenney Future', ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.9rem, 6.2vw, 1.875rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .app-shell {
   min-height: 100vh;
   min-height: 100dvh;
