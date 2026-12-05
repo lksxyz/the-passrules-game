@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: false
+  commands:
+    lint:
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs}'
+      run: pnpm exec oxlint --deny-warnings {staged_files}
+    format:
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,md,mdx,yml,yaml,html,css}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
