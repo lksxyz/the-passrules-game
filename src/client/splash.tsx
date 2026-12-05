@@ -6,21 +6,21 @@ import { createRoot } from 'react-dom/client';
 
 export const Splash = () => {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
+    <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
       <section className="panel w-full max-w-md p-8 text-center">
         <img
           src="/assets/kenney/icons/star.png"
           alt=""
           className="mx-auto h-12 w-auto"
         />
-        <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a8170]">
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#625b4d]">
           Daily password puzzle
         </p>
         <h1 className="font-kenney mt-2 text-3xl">Tebak Aturan</h1>
-        <p className="mt-3 text-sm leading-6 text-[#5c564a]">
+        <p className="mt-3 text-base leading-7 text-[#4b463d]">
           10 passwords. 5 pass. 5 fail. Find the hidden rules.
         </p>
-        <p className="mt-1 text-xs text-[#8a8170]">
+        <p className="mt-1 text-sm break-words text-[#625b4d]">
           Hey {context.username ?? 'player'}.
         </p>
         <button
@@ -37,7 +37,7 @@ export const Splash = () => {
         >
           Play today's puzzle
         </button>
-        <p className="mt-4 text-[11px] text-[#9a917f]">
+        <p className="mt-4 text-xs text-[#625b4d]">
           One puzzle per day · resets at 00:00 UTC
         </p>
       </section>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { showToast } from '@devvit/web/client';
 import type { DailyResponse } from '../../shared/game/api';
 import {
@@ -43,6 +43,7 @@ export const Game = () => {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [shake, setShake] = useState(false);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const { muted, toggleMuted, play } = useSound();
 
   useEffect(() => {
@@ -88,6 +89,12 @@ export const Game = () => {
     return () => clearTimeout(timer);
   }, [shake]);
 
+  useEffect(() => {
+    if (solved) {
+      resultHeadingRef.current?.focus();
+    }
+  }, [solved]);
+
   const activeCards = useMemo(() => {
     if (!daily) {
       return [];
@@ -102,6 +109,11 @@ export const Game = () => {
 
   const handleToggle = (id: string) => {
     if (!daily || submitting) {
+      return;
+    }
+
+    if (!selected.includes(id) && selected.length >= daily.ruleCount) {
+      setFeedback('Deselect one rule before choosing another.');
       return;
     }
 
@@ -191,8 +203,8 @@ export const Game = () => {
 
   if (loadError) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
-        <section className="panel w-full max-w-md p-6 text-center">
+      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
+        <section className="panel w-full max-w-md p-6 text-center" role="alert">
           <h1 className="font-kenney text-2xl">Could not load the puzzle</h1>
           <p className="mt-2 text-sm text-[#5c564a]">{loadError}</p>
           <button
@@ -209,23 +221,24 @@ export const Game = () => {
 
   if (!daily) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f2ede2] px-4 text-[#2b2a26]">
-        <p className="font-kenney text-lg">Loading today's puzzle…</p>
+      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 text-[#2b2a26]">
+        <p className="font-kenney text-lg" role="status">
+          Loading today's puzzle…
+        </p>
       </main>
     );
   }
 
-  const atLimit = selected.length === daily.ruleCount;
   const canSubmit =
     !submitting && !solved && selected.length === daily.ruleCount;
 
   return (
-    <main className="min-h-screen bg-[#f2ede2] px-4 py-6 text-[#2b2a26] sm:px-6">
+    <main className="app-shell bg-[#f2ede2] px-4 py-6 text-[#2b2a26] sm:px-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <header className="flex items-start justify-between gap-4">
+        <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-kenney text-2xl sm:text-3xl">Tebak Aturan</h1>
-            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8a8170]">
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#625b4d]">
               Daily puzzle · {daily.date} UTC
             </p>
           </div>
@@ -236,13 +249,13 @@ export const Game = () => {
               play('switch');
               toggleMuted();
             }}
-            className="kenney-button kenney-button--grey kenney-button--small"
+            className="sound-toggle"
           >
             Sound: {muted ? 'off' : 'on'}
           </button>
         </header>
 
-        <p className="text-sm leading-6 text-[#5c564a]">
+        <p className="text-base leading-7 text-[#4b463d]">
           Five passwords pass every rule. Five break at least one. Select the{' '}
           <strong>{daily.ruleCount} hidden rules</strong>.
         </p>
@@ -263,14 +276,20 @@ export const Game = () => {
         </div>
 
         {solved ? (
-          <section className="panel p-6 text-center">
+          <section className="panel p-6 text-center" aria-live="polite">
             <img
               src="/assets/kenney/icons/star.png"
               alt=""
               className="mx-auto h-12 w-auto"
             />
-            <h2 className="font-kenney mt-2 text-2xl">Solved!</h2>
-            <p className="mt-1 text-sm text-[#5c564a]">
+            <h2
+              ref={resultHeadingRef}
+              tabIndex={-1}
+              className="font-kenney mt-2 text-2xl"
+            >
+              Solved!
+            </h2>
+            <p className="mt-1 text-base text-[#4b463d]">
               {daily.ruleCount} rules · {wrongAttempts} wrong{' '}
               {wrongAttempts === 1 ? 'guess' : 'guesses'}
             </p>
@@ -278,7 +297,7 @@ export const Game = () => {
               {activeCards.map((card) => (
                 <li
                   key={card.id}
-                  className="rounded-lg border-2 border-[#d8cfbd] bg-white px-3 py-2 text-sm font-semibold"
+                  className="rounded-lg border-2 border-[#d8cfbd] bg-white px-3 py-2 text-base leading-6 font-semibold"
                 >
                   {card.description}
                 </li>
@@ -298,7 +317,7 @@ export const Game = () => {
               <h2 className="font-kenney text-lg">
                 Select {daily.ruleCount} rules
               </h2>
-              <span className="text-xs font-semibold text-[#8a8170]">
+              <span className="text-sm font-semibold text-[#625b4d]">
                 {selected.length}/{daily.ruleCount}
               </span>
             </div>
@@ -308,14 +327,13 @@ export const Game = () => {
             >
               {daily.cards.map((card) => {
                 const isSelected = selected.includes(card.id);
-                const isDisabled = submitting || (!isSelected && atLimit);
 
                 return (
                   <button
                     key={card.id}
                     type="button"
                     aria-pressed={isSelected}
-                    disabled={isDisabled}
+                    disabled={submitting}
                     onClick={() => handleToggle(card.id)}
                     className="rule-card"
                   >
@@ -328,14 +346,15 @@ export const Game = () => {
             {feedback ? (
               <p
                 role="status"
-                className="mt-4 rounded-lg bg-[#fff4e5] px-3 py-2 text-sm font-semibold text-[#8a4b00]"
+                aria-live="polite"
+                className="mt-4 rounded-lg border-2 border-[#f0d6a8] bg-[#fff4e5] px-3 py-2 text-base font-semibold text-[#744000]"
               >
                 {feedback}
               </p>
             ) : null}
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8a8170]">
+              <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[#625b4d]">
                 Wrong guesses: {wrongAttempts}
               </span>
               <button
