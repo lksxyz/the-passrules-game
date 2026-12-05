@@ -1,49 +1,49 @@
-# Tebak Aturan
+# Guess the Rules
 
 Daily password-rule puzzle for Reddit. Players see ten example passwords and infer the hidden rules that separate the passing ones from the failing ones.
 
 ## Language
 
-**Aturan**:
+**Rule**:
 A hidden condition that a password must satisfy. Each day has three to five of them.
-_Avoid_: kriteria, syarat, password rule
+_Avoid_: criterion, requirement, password rule
 
-**Tanggal Harian**:
+**Game Day**:
 The `YYYY-MM-DD` label that selects one day's rules and samples. The same label always describes the same puzzle.
-_Avoid_: seed, game date
+_Avoid_: seed, date key
 
-**Kandidat**:
+**Candidate**:
 A password from the fixed pool used to judge rule feasibility and to draw the daily samples.
-_Avoid_: contoh, opsi
+_Avoid_: example, option
 
-**Sampel Harian**:
+**Daily Samples**:
 The ten passwords shown for one day: five that pass and five that fail.
-_Avoid_: daftar password, soal
+_Avoid_: password list, challenge set
 
-**Lolos**:
+**Pass**:
 A password that satisfies every rule for the day.
-_Avoid_: benar, valid
+_Avoid_: correct, valid
 
-**Gagal**:
+**Fail**:
 A password that violates at least one rule for the day.
-_Avoid_: salah, invalid
+_Avoid_: incorrect, invalid
 
-**Kelayakan Aturan**:
+**Rule Feasibility**:
 A rule is feasible when at least one candidate passes it and at least one candidate fails it.
-_Avoid_: validitas, coverage
+_Avoid_: validity, coverage
 
-**Kartu Aturan**:
+**Rule Card**:
 One candidate rule shown to the player. The day's cards mix active rules with decoys.
-_Avoid_: opsi, pilihan
+_Avoid_: option, choice
 
-**Pengecoh**:
+**Decoy**:
 A card whose rule is not active for the day and is contradicted by at least one passing sample.
-_Avoid_: jebakan, palsu
+_Avoid_: trap, fake
 
-**Tebakan**:
+**Guess**:
 A submitted selection of rule cards. A wrong guess increases the day's wrong-guess score.
-_Avoid_: jawaban, attempt
+_Avoid_: answer, attempt
 
-**Tingkat Kesulitan**:
+**Difficulty Tier**:
 The internal grouping of a rule as easy, medium, or hard. Each day mixes the three levels; the level is never shown to players.
 _Avoid_: level, difficulty

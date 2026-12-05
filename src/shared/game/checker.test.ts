@@ -6,12 +6,12 @@ import { dateArbitrary } from './test-helpers';
 const rules: Rule[] = [
   {
     id: 'min-length-6',
-    description: 'Minimal 6 karakter',
+    description: 'At least 6 characters',
     test: (password) => password.length >= 6,
   },
   {
     id: 'has-digit',
-    description: 'Mengandung angka',
+    description: 'Contains a digit',
     test: (password) => /[0-9]/.test(password),
   },
 ];

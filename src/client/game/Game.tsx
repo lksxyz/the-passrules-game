@@ -187,7 +187,7 @@ export const Game = () => {
     }
 
     const guessLabel = wrongAttempts === 1 ? 'wrong guess' : 'wrong guesses';
-    const text = `Tebak Aturan ${daily.date} — ${daily.ruleCount} rules, ${wrongAttempts} ${guessLabel}.`;
+    const text = `Guess the Rules ${daily.date} — ${daily.ruleCount} rules, ${wrongAttempts} ${guessLabel}.`;
 
     try {
       await navigator.clipboard.writeText(text);
@@ -237,7 +237,9 @@ export const Game = () => {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="font-kenney text-2xl sm:text-3xl">Tebak Aturan</h1>
+            <h1 className="font-kenney text-2xl sm:text-3xl">
+              Guess the Rules
+            </h1>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#625b4d]">
               Daily puzzle · {daily.date} UTC
             </p>

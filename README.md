@@ -1,4 +1,4 @@
-# The Passrules Game
+# Guess the Rules
 
 A Devvit web game built on Reddit's developer platform.
 

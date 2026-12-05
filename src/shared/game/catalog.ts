@@ -44,85 +44,85 @@ const characterClassCount = (password: string): number =>
 
 const minLength = (length: number): Rule => ({
   id: `min-length-${length}`,
-  description: `Minimal ${length} karakter`,
+  description: `At least ${length} characters`,
   test: (password) => password.length >= length,
 });
 
 const hasLowercase = (): Rule => ({
   id: 'has-lowercase',
-  description: 'Mengandung huruf kecil',
+  description: 'Contains lowercase letters',
   test: (password) => /[a-z]/.test(password),
 });
 
 const noSpaces = (): Rule => ({
   id: 'no-spaces',
-  description: 'Tidak mengandung spasi',
+  description: 'No spaces',
   test: (password) => !password.includes(' '),
 });
 
 const startsWithLetter = (): Rule => ({
   id: 'starts-with-letter',
-  description: 'Dimulai dengan huruf',
+  description: 'Starts with a letter',
   test: (password) => /^[A-Za-z]/.test(password),
 });
 
 const hasUppercase = (): Rule => ({
   id: 'has-uppercase',
-  description: 'Mengandung huruf besar',
+  description: 'Contains uppercase letters',
   test: (password) => /[A-Z]/.test(password),
 });
 
 const hasDigit = (): Rule => ({
   id: 'has-digit',
-  description: 'Mengandung angka',
+  description: 'Contains a digit',
   test: (password) => /[0-9]/.test(password),
 });
 
 const minDigits = (count: number): Rule => ({
   id: `min-digits-${count}`,
-  description: `Mengandung minimal ${count} angka`,
+  description: `At least ${count} digits`,
   test: (password) => (password.match(/[0-9]/g)?.length ?? 0) >= count,
 });
 
 const maxLength = (length: number): Rule => ({
   id: `max-length-${length}`,
-  description: `Maksimal ${length} karakter`,
+  description: `At most ${length} characters`,
   test: (password) => password.length <= length,
 });
 
 const noConsecutiveRepeats = (): Rule => ({
   id: 'no-consecutive-repeats',
-  description: 'Tidak ada karakter yang sama berurutan',
+  description: 'No consecutive repeated characters',
   test: (password) => !hasConsecutiveRepeat(password),
 });
 
 const hasSymbol = (): Rule => ({
   id: 'has-symbol',
-  description: 'Mengandung simbol (!@#$%^&*)',
+  description: 'Contains a symbol (!@#$%^&*)',
   test: (password) => countSymbols(password) > 0,
 });
 
 const minSymbols = (count: number): Rule => ({
   id: `min-symbols-${count}`,
-  description: `Mengandung minimal ${count} simbol`,
+  description: `At least ${count} symbols`,
   test: (password) => countSymbols(password) >= count,
 });
 
 const noCommonWord = (word: string): Rule => ({
   id: `no-common-word-${word}`,
-  description: `Tidak mengandung kata "${word}"`,
+  description: `Does not contain "${word}"`,
   test: (password) => !password.toLowerCase().includes(word),
 });
 
 const endsWithDigit = (): Rule => ({
   id: 'ends-with-digit',
-  description: 'Berakhir dengan angka',
+  description: 'Ends with a digit',
   test: (password) => /[0-9]$/.test(password),
 });
 
 const minCharacterClasses = (count: number): Rule => ({
   id: `min-character-classes-${count}`,
-  description: `Mengandung minimal ${count} jenis karakter`,
+  description: `Contains at least ${count} character types`,
   test: (password) => characterClassCount(password) >= count,
 });
 

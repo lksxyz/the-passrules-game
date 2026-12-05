@@ -16,7 +16,7 @@ export const Splash = () => {
         <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#625b4d]">
           Daily password puzzle
         </p>
-        <h1 className="font-kenney mt-2 text-3xl">Tebak Aturan</h1>
+        <h1 className="font-kenney mt-2 text-3xl">Guess the Rules</h1>
         <p className="mt-3 text-base leading-7 text-[#4b463d]">
           10 passwords. 5 pass. 5 fail. Find the hidden rules.
         </p>
