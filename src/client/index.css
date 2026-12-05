@@ -141,17 +141,28 @@ button,
   outline-offset: 3px;
 }
 
-.text-action {
-  color: #1f57b5;
+.button-secondary {
+  background: var(--panel);
+  border: 2px solid #cfc5b2;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #cabfa9;
+  color: #3a362e;
   font-size: 0.95rem;
   font-weight: 600;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  min-height: 3.5rem;
+  padding: 0.65rem 1.1rem;
+  transition:
+    background-color 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
-.text-action:focus-visible {
+.button-secondary:active {
+  box-shadow: 0 1px 0 #cabfa9;
+  transform: translateY(1px) scale(0.98);
+}
+
+.button-secondary:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -268,8 +279,8 @@ button,
     background: #fff8e8;
   }
 
-  .text-action:hover {
-    color: #174396;
+  .button-secondary:hover {
+    background: #fff8e8;
   }
 }
 
@@ -280,13 +291,15 @@ button,
 
   .kenney-button,
   .rule-card,
-  .sound-toggle {
+  .sound-toggle,
+  .button-secondary {
     transition-duration: 0.01ms;
   }
 
   .kenney-button:active:not(:disabled),
   .rule-card:active:not(:disabled),
-  .sound-toggle:active {
+  .sound-toggle:active,
+  .button-secondary:active {
     transform: none;
   }
 
@@ -302,7 +315,8 @@ button,
 @media (forced-colors: active) {
   .kenney-button,
   .sound-toggle,
-  .rule-card {
+  .rule-card,
+  .button-secondary {
     background-image: none;
     border: 2px solid ButtonText;
     color: ButtonText;

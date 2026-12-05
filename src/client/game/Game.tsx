@@ -397,7 +397,7 @@ export const Game = () => {
                 <button
                   type="button"
                   onClick={handleComments}
-                  className="text-action"
+                  className="button-secondary w-full sm:w-auto"
                 >
                   Discuss today's puzzle
                 </button>
@@ -406,7 +406,7 @@ export const Game = () => {
                 <button
                   type="button"
                   onClick={handleJoin}
-                  className="text-action"
+                  className="button-secondary w-full sm:w-auto"
                 >
                   {subredditLabel}
                 </button>
