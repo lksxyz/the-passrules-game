@@ -197,7 +197,7 @@ export const Game = () => {
         const nextWrong = wrongAttempts + 1;
         setWrongAttempts(nextWrong);
         setFeedback(
-          `${result.correctCount} of ${daily.ruleCount} selected rules are correct.`
+          `${result.correctCount} of ${daily.ruleCount} selected cards are part of the answer.`
         );
         setShake(true);
         play('error');
@@ -234,7 +234,7 @@ export const Game = () => {
 
     if (stats) {
       lines.push(
-        `🔥 ${stats.currentStreak}-day streak · Best ${stats.maxStreak} · ${stats.solvedCount} solved`
+        `🔥 ${stats.currentStreak}-day streak · Best ${stats.maxStreak} · Solved ${stats.solvedCount}`
       );
     }
     if (postUrl) {
@@ -326,8 +326,9 @@ export const Game = () => {
         </header>
 
         <p className="text-base leading-7 text-[#4b463d]">
-          Five passwords pass every rule. Five break at least one. Select the{' '}
-          <strong>{daily.ruleCount} hidden rules</strong>.
+          Every green password satisfies all{' '}
+          <strong>{daily.ruleCount} hidden rules</strong>. Every red password
+          breaks at least one.
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -372,7 +373,7 @@ export const Game = () => {
             {stats ? (
               <p className="mt-1 text-sm text-[#625b4d]">
                 🔥 {stats.currentStreak}-day streak · Best {stats.maxStreak} ·{' '}
-                {stats.solvedCount} solved
+                Solved {stats.solvedCount}
               </p>
             ) : null}
             <ul className="mt-5 space-y-2 text-left">
@@ -446,8 +447,8 @@ export const Game = () => {
             </div>
 
             <p className="mt-3 text-sm leading-6 text-[#625b4d]">
-              Green samples pass every rule; red samples break at least one.
-              Pick only the rules that explain all ten.
+              Some cards are decoys. Select exactly {daily.ruleCount}. Wrong
+              guesses show how many picks are part of the answer; keep trying.
             </p>
 
             {feedback ? (
