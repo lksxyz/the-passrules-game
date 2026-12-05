@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: 'npm'
-    directory: '/' # Location of your package.json and package-lock.json
+    directory: '/' # Location of your package.json and pnpm-lock.yaml
     schedule:
       interval: 'cron'
       cronjob: '0 17 * * 1,2' # At 5pm on Monday and Tuesday - https://crontab.guru/
@@ -20,11 +20,11 @@ updates:
         patterns:
           - 'devvit'
           - '@devvit/*'
-      eslint:
+      oxc:
         patterns:
-          - 'eslint'
-          - '@eslint/*'
-          - 'typescript-eslint'
+          - 'oxlint'
+          - 'oxfmt'
+          - '@oxc-project/*'
       vite:
         patterns:
           - 'vite'

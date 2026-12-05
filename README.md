@@ -1,33 +1,39 @@
-## Devvit React Starter
+# The Passrules Game
 
-A starter to build web applications on Reddit's developer platform
+A Devvit web game built on Reddit's developer platform.
 
-- [Devvit](https://developers.reddit.com/): A way to build and deploy immersive games on Reddit
-- [Vite](https://vite.dev/): For compiling the webView
-- [React](https://react.dev/): For UI
-- [Hono](https://hono.dev/): For backend logic
-- [Tailwind](https://tailwindcss.com/): For styles
-- [TypeScript](https://www.typescriptlang.org/): For type safety
+- [Devvit](https://developers.reddit.com/): Platform for building apps and games on Reddit
+- [Vite](https://vite.dev/): Client bundling
+- [React](https://react.dev/): UI
+- [Hono](https://hono.dev/): Server routes
+- [Tailwind](https://tailwindcss.com/): Styles
+- [TypeScript](https://www.typescriptlang.org/): Type safety
 
 ## Getting Started
 
-> Make sure you have Node 24 and pnpm installed before running.
+> Node 24 and pnpm are required.
 
-1. Run `pnpm create devvit@latest --template=react`
-2. Go through the installation wizard. You will need to create a Reddit account and connect it to Reddit developers
-3. Copy the command on the success page into your terminal
-4. Run `pnpm install` to install dependencies
+1. `pnpm install`
+2. `pnpm run login`
+3. `pnpm run dev`
+
+## Project Structure
+
+- `src/client/splash.html` + `splash.tsx`: inline post view shown in the feed
+- `src/client/game.html` + `game.tsx`: expanded view
+- `src/server`: Hono server, menu actions, and triggers
+- `devvit.json`: Devvit entrypoints, menu items, forms, and triggers
 
 ## Commands
 
-- `pnpm run dev`: Starts a development server where you can develop your application live on Reddit.
-- `pnpm run build`: Builds your client and server projects
-- `pnpm run deploy`: Uploads a new version of your app
-- `pnpm run launch`: Publishes your app for review
-- `pnpm run login`: Logs your CLI into Reddit
-- `pnpm run test:types`: Type checks the project
-- `pnpm run lint`: Lints with oxlint
-- `pnpm run fmt`: Formats with oxfmt
-- `pnpm run fmt:check`: Checks formatting without writing
+- `pnpm run dev`: Develop the app live on Reddit
+- `pnpm run build`: Build client and server
+- `pnpm run deploy`: Upload a new version
+- `pnpm run launch`: Publish for review
+- `pnpm run login`: Log the CLI into Reddit
+- `pnpm run test:types`: Type check
+- `pnpm run lint`: Lint with oxlint
+- `pnpm run fmt`: Format with oxfmt
+- `pnpm run fmt:check`: Check formatting without writing
 
 Pre-commit hooks run oxlint and oxfmt on staged files via lefthook.
