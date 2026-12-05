@@ -10,8 +10,10 @@ import type { DailyResponse, GameStats } from '../../shared/game/api';
 import {
   fetchDaily,
   isLoggedIn,
+  dismissOnboarding,
   readLocalProgress,
   readLocalStats,
+  readOnboardingDismissed,
   submitGuess,
   writeLocalProgress,
   writeLocalStats,
@@ -52,7 +54,9 @@ export const Game = () => {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [shake, setShake] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const helpDialogRef = useRef<HTMLDialogElement>(null);
   const { muted, toggleMuted, play } = useSound();
 
   useEffect(() => {
@@ -74,6 +78,10 @@ export const Game = () => {
           (progress?.solved ? advanceStats(null, data.date) : null);
         setDaily(data);
         setStats(playerStats);
+
+        if (!readOnboardingDismissed()) {
+          setShowHelp(true);
+        }
 
         if (!loggedIn && playerStats && !localStats) {
           writeLocalStats(playerStats);
@@ -108,6 +116,19 @@ export const Game = () => {
     const timer = setTimeout(() => setShake(false), 350);
     return () => clearTimeout(timer);
   }, [shake]);
+
+  useEffect(() => {
+    const dialog = helpDialogRef.current;
+    if (!dialog) {
+      return;
+    }
+
+    if (showHelp && !dialog.open) {
+      dialog.showModal();
+    } else if (!showHelp && dialog.open) {
+      dialog.close();
+    }
+  }, [showHelp]);
 
   useEffect(() => {
     if (solved) {
@@ -312,17 +333,26 @@ export const Game = () => {
               Daily puzzle · {daily.date} UTC
             </p>
           </div>
-          <button
-            type="button"
-            aria-pressed={!muted}
-            onClick={() => {
-              play('switch');
-              toggleMuted();
-            }}
-            className="sound-toggle"
-          >
-            Sound: {muted ? 'off' : 'on'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowHelp(true)}
+              className="sound-toggle"
+            >
+              How to play
+            </button>
+            <button
+              type="button"
+              aria-pressed={!muted}
+              onClick={() => {
+                play('switch');
+                toggleMuted();
+              }}
+              className="sound-toggle"
+            >
+              Sound: {muted ? 'off' : 'on'}
+            </button>
+          </div>
         </header>
 
         <p className="text-base leading-7 text-[#4b463d]">
@@ -478,6 +508,50 @@ export const Game = () => {
           </section>
         )}
       </div>
+
+      <dialog
+        ref={helpDialogRef}
+        aria-labelledby="how-to-play-title"
+        className="help-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            helpDialogRef.current?.close();
+          }
+        }}
+        onClose={() => {
+          dismissOnboarding();
+          setShowHelp(false);
+        }}
+      >
+        <div className="panel p-6 text-left">
+          <h2 id="how-to-play-title" className="text-2xl font-bold">
+            How to play
+          </h2>
+          <ol className="mt-4 space-y-3 text-base leading-6 text-[#4b463d]">
+            <li>
+              <strong className="text-[#14532d]">Green</strong> passwords
+              satisfy every hidden rule.{' '}
+              <strong className="text-[#7f1d1d]">Red</strong> passwords break at
+              least one.
+            </li>
+            <li>
+              Pick exactly {daily.ruleCount} rule cards that explain all ten
+              samples. Some cards are decoys.
+            </li>
+            <li>
+              A wrong guess tells you how many picks are part of the answer.
+              Keep trying until the set is exact.
+            </li>
+          </ol>
+          <button
+            type="button"
+            onClick={() => helpDialogRef.current?.close()}
+            className="kenney-button kenney-button--blue mt-6 w-full"
+          >
+            Start playing
+          </button>
+        </div>
+      </dialog>
     </main>
   );
 };

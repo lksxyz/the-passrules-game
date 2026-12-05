@@ -60,6 +60,22 @@ button,
   -webkit-user-select: none;
 }
 
+.help-dialog {
+  background: transparent;
+  border: 0;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+  max-width: 30rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  width: calc(100% - 2rem);
+}
+
+.help-dialog::backdrop {
+  background: rgb(24 22 18 / 0.55);
+}
+
 .panel {
   background: var(--panel);
   border: 2px solid var(--line);

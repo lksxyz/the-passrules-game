@@ -8,6 +8,7 @@ import type {
 
 const MUTED_KEY = 'passrules:muted';
 const STATS_KEY = 'passrules:stats';
+const ONBOARDED_KEY = 'passrules:onboarded';
 
 const stateKey = (date: string): string => `passrules:state:${date}`;
 
@@ -155,6 +156,22 @@ export const readLocalStats = (): GameStats | null => {
 export const writeLocalStats = (stats: GameStats): void => {
   try {
     localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch {
+    // Storage can be unavailable in restricted iframes.
+  }
+};
+
+export const readOnboardingDismissed = (): boolean => {
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const dismissOnboarding = (): void => {
+  try {
+    localStorage.setItem(ONBOARDED_KEY, '1');
   } catch {
     // Storage can be unavailable in restricted iframes.
   }
