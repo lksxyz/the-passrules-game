@@ -9,5 +9,6 @@
     "rootDir": "../src/server"
   },
   "include": ["../src/server/**/*"],
-  "exclude": []
+  "exclude": [],
+  "references": [{ "path": "./tsconfig.shared.json" }]
 }

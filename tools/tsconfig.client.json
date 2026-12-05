@@ -7,5 +7,6 @@
     "rootDir": "../src/client"
   },
   "include": ["../src/client/**/*"],
-  "exclude": []
+  "exclude": [],
+  "references": [{ "path": "./tsconfig.shared.json" }]
 }

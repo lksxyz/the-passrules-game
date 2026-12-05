@@ -1,0 +1,3 @@
+# Rules are accepted against a fixed candidate pool
+
+A rule is only useful if the visible candidates can demonstrate both outcomes, and a day needs five distinct passing and five distinct failing passwords. We define a fixed, exported candidate pool and reject any generated rule set that cannot produce those ten samples; selection retries deterministically and falls back to a known-safe three-rule preset. Constructive generation was rejected because it hides the witness set from tests, and an acceptance check based only on each rule individually would miss jointly unsatisfiable or too-narrow sets. Consequence: changing the pool or the preset changes the puzzles for every date.
