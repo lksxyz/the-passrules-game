@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { context, redis } from '@devvit/web/server';
 import { dailyGame } from '../../shared/game/engine';
 import { advanceStats, type GameStats } from '../../shared/game/stats';
+import { stateKey, statsKey, utcDate } from '../core/state';
 import type {
   DailyResponse,
   GameProgress,
@@ -19,11 +20,6 @@ type GuessPayload = {
 };
 
 const STATE_TTL_SECONDS = 60 * 60 * 24 * 7;
-
-const utcDate = (): string => new Date().toISOString().slice(0, 10);
-const stateKey = (date: string, userId: string): string =>
-  `passrules:state:${date}:${userId}`;
-const statsKey = (userId: string): string => `passrules:stats:${userId}`;
 
 const parseSavedState = (raw: string | null | undefined): SavedState | null => {
   if (!raw) {

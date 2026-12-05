@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
-import { context } from '@devvit/web/server';
+import { context, redis } from '@devvit/web/server';
 import { createPost } from '../core/post';
+import { stateKey, statsKey, utcDate } from '../core/state';
 
 export const menu = new Hono();
 
@@ -24,4 +25,23 @@ menu.post('/post-create', async (c) => {
       400
     );
   }
+});
+
+menu.post('/reset-demo', async (c) => {
+  const userId = context.userId;
+  if (!userId) {
+    return c.json<UiResponse>(
+      { showToast: 'Log in to reset your progress' },
+      400
+    );
+  }
+
+  const date = utcDate();
+  await redis.del(stateKey(date, userId));
+  await redis.del(statsKey(userId));
+
+  return c.json<UiResponse>(
+    { showToast: 'Demo progress reset. Reload the post.' },
+    200
+  );
 });
