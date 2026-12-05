@@ -1,6 +1,8 @@
 import type { DailyCard } from './types';
+import type { GameStats } from './stats';
 
 export type { DailyCard } from './types';
+export type { GameStats } from './stats';
 
 export type GameProgress = {
   solved: boolean;
@@ -15,6 +17,7 @@ export type DailyResponse = {
   fail: string[];
   cards: DailyCard[];
   progress: GameProgress | null;
+  stats: GameStats | null;
 };
 
 export type GuessRequest = {
@@ -26,4 +29,5 @@ export type GuessResponse = {
   correctCount: number;
   solved: boolean;
   activeRuleIds: string[];
+  stats: GameStats | null;
 };

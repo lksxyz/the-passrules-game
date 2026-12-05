@@ -2,10 +2,12 @@ import { context } from '@devvit/web/client';
 import type {
   DailyResponse,
   GameProgress,
+  GameStats,
   GuessResponse,
 } from '../../shared/game/api';
 
 const MUTED_KEY = 'passrules:muted';
+const STATS_KEY = 'passrules:stats';
 
 const stateKey = (date: string): string => `passrules:state:${date}`;
 
@@ -87,6 +89,40 @@ export const submitGuess = async (
 
 export const isLoggedIn = (): boolean => Boolean(context.userId);
 
+const parseStats = (raw: string): GameStats | null => {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (typeof value !== 'object' || value === null) {
+      return null;
+    }
+    if (
+      !('currentStreak' in value) ||
+      !('maxStreak' in value) ||
+      !('solvedCount' in value) ||
+      !('lastSolvedDate' in value)
+    ) {
+      return null;
+    }
+    if (
+      typeof value.currentStreak !== 'number' ||
+      typeof value.maxStreak !== 'number' ||
+      typeof value.solvedCount !== 'number' ||
+      typeof value.lastSolvedDate !== 'string'
+    ) {
+      return null;
+    }
+
+    return {
+      currentStreak: value.currentStreak,
+      maxStreak: value.maxStreak,
+      solvedCount: value.solvedCount,
+      lastSolvedDate: value.lastSolvedDate,
+    };
+  } catch {
+    return null;
+  }
+};
+
 export const readLocalProgress = (date: string): GameProgress | null => {
   try {
     const raw = localStorage.getItem(stateKey(date));
@@ -102,6 +138,23 @@ export const writeLocalProgress = (
 ): void => {
   try {
     localStorage.setItem(stateKey(date), JSON.stringify(progress));
+  } catch {
+    // Storage can be unavailable in restricted iframes.
+  }
+};
+
+export const readLocalStats = (): GameStats | null => {
+  try {
+    const raw = localStorage.getItem(STATS_KEY);
+    return raw ? parseStats(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const writeLocalStats = (stats: GameStats): void => {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
   } catch {
     // Storage can be unavailable in restricted iframes.
   }

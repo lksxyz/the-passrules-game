@@ -141,6 +141,21 @@ button,
   outline-offset: 3px;
 }
 
+.text-action {
+  color: #1f57b5;
+  font-size: 0.95rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.text-action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .sample-chip {
   background: #fff;
   border: 2px solid var(--line);
@@ -251,6 +266,10 @@ button,
 
   .sound-toggle:hover {
     background: #fff8e8;
+  }
+
+  .text-action:hover {
+    color: #174396;
   }
 }
 

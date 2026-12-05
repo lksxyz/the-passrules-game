@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { showToast } from '@devvit/web/client';
-import type { DailyResponse } from '../../shared/game/api';
+import {
+  context,
+  navigateTo,
+  showShareSheet,
+  showToast,
+} from '@devvit/web/client';
+import { advanceStats } from '../../shared/game/stats';
+import type { DailyResponse, GameStats } from '../../shared/game/api';
 import {
   fetchDaily,
   isLoggedIn,
   readLocalProgress,
+  readLocalStats,
   submitGuess,
   writeLocalProgress,
+  writeLocalStats,
 } from './api';
 import { useSound } from './useSound';
 
@@ -39,6 +47,7 @@ export const Game = () => {
   const [selected, setSelected] = useState<string[]>([]);
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [solved, setSolved] = useState(false);
+  const [stats, setStats] = useState<GameStats | null>(null);
   const [activeRuleIds, setActiveRuleIds] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -55,9 +64,20 @@ export const Game = () => {
           return;
         }
 
-        const local = isLoggedIn() ? null : readLocalProgress(data.date);
+        const loggedIn = isLoggedIn();
+        const local = loggedIn ? null : readLocalProgress(data.date);
+        const localStats = loggedIn ? null : readLocalStats();
         const progress = data.progress ?? local;
+        const playerStats =
+          data.stats ??
+          localStats ??
+          (progress?.solved ? advanceStats(null, data.date) : null);
         setDaily(data);
+        setStats(playerStats);
+
+        if (!loggedIn && playerStats && !localStats) {
+          writeLocalStats(playerStats);
+        }
 
         if (progress) {
           setSolved(progress.solved);
@@ -107,6 +127,22 @@ export const Game = () => {
     });
   }, [daily, activeRuleIds]);
 
+  const attemptStrip = useMemo(() => {
+    const capped = Math.min(wrongAttempts, 10);
+    const overflow = wrongAttempts > 10 ? `+${wrongAttempts - 10}` : '';
+    return `${'⬛'.repeat(capped)}${overflow}🟩`;
+  }, [wrongAttempts]);
+
+  const postUrl = context.postId
+    ? `https://www.reddit.com/comments/${context.postId.replace(/^t3_/, '')}`
+    : null;
+  const subredditUrl = context.subredditName
+    ? `https://www.reddit.com/r/${context.subredditName}`
+    : null;
+  const subredditLabel = context.subredditName
+    ? `Join r/${context.subredditName}`
+    : null;
+
   const handleToggle = (id: string) => {
     if (!daily || submitting) {
       return;
@@ -142,7 +178,9 @@ export const Game = () => {
       const result = await submitGuess(daily.date, selected);
 
       if (result.solved) {
+        const nextStats = result.stats ?? advanceStats(stats, daily.date);
         setSolved(true);
+        setStats(nextStats);
         setActiveRuleIds(result.activeRuleIds);
         setFeedback(null);
         play('success');
@@ -153,6 +191,7 @@ export const Game = () => {
             wrongAttempts,
             activeRuleIds: result.activeRuleIds,
           });
+          writeLocalStats(nextStats);
         }
       } else {
         const nextWrong = wrongAttempts + 1;
@@ -187,17 +226,48 @@ export const Game = () => {
     }
 
     const guessLabel = wrongAttempts === 1 ? 'wrong guess' : 'wrong guesses';
-    const text = `Passrules ${daily.date} — ${daily.ruleCount} rules, ${wrongAttempts} ${guessLabel}.`;
+    const lines = [
+      `Passrules ${daily.date}`,
+      attemptStrip,
+      `${daily.ruleCount} rules · ${wrongAttempts} ${guessLabel}`,
+    ];
+
+    if (stats) {
+      lines.push(
+        `🔥 ${stats.currentStreak}-day streak · Best ${stats.maxStreak} · ${stats.solvedCount} solved`
+      );
+    }
+    if (postUrl) {
+      lines.push(postUrl);
+    }
+
+    const text = lines.join('\n');
 
     try {
-      await navigator.clipboard.writeText(text);
-      showToast({
-        text: 'Result copied to clipboard',
-        appearance: 'success',
-      });
+      await showShareSheet({ title: 'Passrules', text });
       play('click');
     } catch {
-      showToast('Could not copy the result.');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast({
+          text: 'Result copied to clipboard',
+          appearance: 'success',
+        });
+      } catch {
+        showToast('Could not share the result.');
+      }
+    }
+  };
+
+  const handleComments = () => {
+    if (postUrl) {
+      navigateTo(postUrl);
+    }
+  };
+
+  const handleJoin = () => {
+    if (subredditUrl) {
+      navigateTo(subredditUrl);
     }
   };
 
@@ -289,10 +359,22 @@ export const Game = () => {
             >
               Solved!
             </h2>
+            <p
+              className="mt-2 font-mono text-xl tracking-[0.2em]"
+              aria-hidden="true"
+            >
+              {attemptStrip}
+            </p>
             <p className="mt-1 text-base text-[#4b463d]">
               {daily.ruleCount} rules · {wrongAttempts} wrong{' '}
               {wrongAttempts === 1 ? 'guess' : 'guesses'}
             </p>
+            {stats ? (
+              <p className="mt-1 text-sm text-[#625b4d]">
+                🔥 {stats.currentStreak}-day streak · Best {stats.maxStreak} ·{' '}
+                {stats.solvedCount} solved
+              </p>
+            ) : null}
             <ul className="mt-5 space-y-2 text-left">
               {activeCards.map((card) => (
                 <li
@@ -303,13 +385,33 @@ export const Game = () => {
                 </li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="kenney-button kenney-button--green mt-6 w-full sm:w-auto"
-            >
-              Copy result
-            </button>
+            <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="kenney-button kenney-button--green w-full sm:w-auto"
+              >
+                Share result
+              </button>
+              {postUrl ? (
+                <button
+                  type="button"
+                  onClick={handleComments}
+                  className="text-action"
+                >
+                  Discuss today's puzzle
+                </button>
+              ) : null}
+              {subredditUrl && subredditLabel ? (
+                <button
+                  type="button"
+                  onClick={handleJoin}
+                  className="text-action"
+                >
+                  {subredditLabel}
+                </button>
+              ) : null}
+            </div>
           </section>
         ) : (
           <section className="panel p-4 sm:p-6">
@@ -342,6 +444,11 @@ export const Game = () => {
                 );
               })}
             </div>
+
+            <p className="mt-3 text-sm leading-6 text-[#625b4d]">
+              Green samples pass every rule; red samples break at least one.
+              Pick only the rules that explain all ten.
+            </p>
 
             {feedback ? (
               <p

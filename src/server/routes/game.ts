@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { context, redis } from '@devvit/web/server';
 import { dailyGame } from '../../shared/game/engine';
+import { advanceStats, type GameStats } from '../../shared/game/stats';
 import type {
   DailyResponse,
   GameProgress,
@@ -22,6 +23,7 @@ const STATE_TTL_SECONDS = 60 * 60 * 24 * 7;
 const utcDate = (): string => new Date().toISOString().slice(0, 10);
 const stateKey = (date: string, userId: string): string =>
   `passrules:state:${date}:${userId}`;
+const statsKey = (userId: string): string => `passrules:stats:${userId}`;
 
 const parseSavedState = (raw: string | null | undefined): SavedState | null => {
   if (!raw) {
@@ -39,6 +41,39 @@ const parseSavedState = (raw: string | null | undefined): SavedState | null => {
       typeof value.wrongAttempts === 'number'
     ) {
       return { solved: value.solved, wrongAttempts: value.wrongAttempts };
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+};
+
+const parseStats = (raw: string | null | undefined): GameStats | null => {
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      'currentStreak' in value &&
+      'maxStreak' in value &&
+      'solvedCount' in value &&
+      'lastSolvedDate' in value &&
+      typeof value.currentStreak === 'number' &&
+      typeof value.maxStreak === 'number' &&
+      typeof value.solvedCount === 'number' &&
+      typeof value.lastSolvedDate === 'string'
+    ) {
+      return {
+        currentStreak: value.currentStreak,
+        maxStreak: value.maxStreak,
+        solvedCount: value.solvedCount,
+        lastSolvedDate: value.lastSolvedDate,
+      };
     }
   } catch {
     return null;
@@ -88,6 +123,13 @@ const readProgress = async (
   };
 };
 
+const readStats = async (userId: string): Promise<GameStats | null> =>
+  parseStats(await redis.get(statsKey(userId)));
+
+const writeStats = async (userId: string, stats: GameStats): Promise<void> => {
+  await redis.set(statsKey(userId), JSON.stringify(stats));
+};
+
 export const game = new Hono();
 
 game.get('/daily', async (c) => {
@@ -98,6 +140,15 @@ game.get('/daily', async (c) => {
     ? await readProgress(date, userId, puzzle.activeRuleIds)
     : null;
 
+  let stats: GameStats | null = null;
+  if (userId) {
+    stats = await readStats(userId);
+    if (progress?.solved && !stats) {
+      stats = advanceStats(null, date);
+      await writeStats(userId, stats);
+    }
+  }
+
   const response: DailyResponse = {
     date,
     ruleCount: puzzle.ruleCount,
@@ -105,6 +156,7 @@ game.get('/daily', async (c) => {
     fail: puzzle.fail,
     cards: puzzle.cards,
     progress,
+    stats,
   };
 
   return c.json<DailyResponse>(response);
@@ -136,18 +188,31 @@ game.post('/guess', async (c) => {
   const correctCount = payload.cardIds.filter((id) => activeIds.has(id)).length;
   const solved = correctCount === puzzle.ruleCount;
   const userId = context.userId;
+  let stats: GameStats | null = null;
 
   if (userId) {
     const key = stateKey(today, userId);
     const saved = parseSavedState(await redis.get(key));
+    stats = await readStats(userId);
 
     if (saved?.solved) {
+      if (!stats) {
+        stats = advanceStats(null, today);
+        await writeStats(userId, stats);
+      }
+
       const response: GuessResponse = {
         correctCount: puzzle.ruleCount,
         solved: true,
         activeRuleIds: [...puzzle.activeRuleIds],
+        stats,
       };
       return c.json<GuessResponse>(response);
+    }
+
+    if (solved) {
+      stats = advanceStats(stats, today);
+      await writeStats(userId, stats);
     }
 
     const next: SavedState = {
@@ -162,6 +227,7 @@ game.post('/guess', async (c) => {
     correctCount,
     solved,
     activeRuleIds: solved ? [...puzzle.activeRuleIds] : [],
+    stats,
   };
 
   return c.json<GuessResponse>(response);

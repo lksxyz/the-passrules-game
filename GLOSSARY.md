@@ -47,3 +47,19 @@ _Avoid_: answer, attempt
 **Difficulty Tier**:
 The internal grouping of a rule as easy, medium, or hard. Each day mixes the three levels; the level is never shown to players.
 _Avoid_: level, difficulty
+
+**Result Card**:
+The end-state panel that reports the outcome, attempt strip, stats, rules, and next actions.
+_Avoid_: summary modal, end screen
+
+**Attempt Strip**:
+A compact visual summary of the day's wrong guesses that ends with the solved marker.
+_Avoid_: score bar, progress bar
+
+**Streak**:
+Consecutive UTC days on which the player solved the puzzle. A missed day resets the current streak; the best streak is kept.
+_Avoid_: login streak, play streak
+
+**Solved Count**:
+The total number of UTC days on which the player has solved the puzzle.
+_Avoid_: games played, wins
