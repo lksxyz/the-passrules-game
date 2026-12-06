@@ -2,12 +2,15 @@ import { Hono } from 'hono';
 import { context, redis } from '@devvit/web/server';
 import { dailyGame } from '../../shared/game/engine';
 import { advanceStats, type GameStats } from '../../shared/game/stats';
-import { stateKey, statsKey, utcDate } from '../core/state';
+import { DIFFICULTIES } from '../../shared/game/types';
 import type {
+  DailyChallenge,
   DailyResponse,
+  Difficulty,
   GameProgress,
   GuessResponse,
 } from '../../shared/game/api';
+import { stateKey, statsKey, utcDate } from '../core/state';
 
 type SavedState = {
   solved: boolean;
@@ -16,6 +19,7 @@ type SavedState = {
 
 type GuessPayload = {
   date: string;
+  difficulty: Difficulty;
   cardIds: string[];
 };
 
@@ -78,16 +82,28 @@ const parseStats = (raw: string | null | undefined): GameStats | null => {
   return null;
 };
 
+const parseDifficulty = (value: unknown): Difficulty | null => {
+  if (value === 'easy' || value === 'medium' || value === 'hard') {
+    return value;
+  }
+  return null;
+};
+
 const parseGuessRequest = (value: unknown): GuessPayload | null => {
   if (typeof value !== 'object' || value === null) {
     return null;
   }
-  if (!('date' in value) || !('cardIds' in value)) {
+  if (!('date' in value) || !('difficulty' in value) || !('cardIds' in value)) {
     return null;
   }
 
-  const { date, cardIds } = value;
-  if (typeof date !== 'string' || !Array.isArray(cardIds)) {
+  const { date, difficulty, cardIds } = value;
+  const parsedDifficulty = parseDifficulty(difficulty);
+  if (
+    typeof date !== 'string' ||
+    !parsedDifficulty ||
+    !Array.isArray(cardIds)
+  ) {
     return null;
   }
 
@@ -99,15 +115,18 @@ const parseGuessRequest = (value: unknown): GuessPayload | null => {
     ids.push(id);
   }
 
-  return { date, cardIds: ids };
+  return { date, difficulty: parsedDifficulty, cardIds: ids };
 };
 
 const readProgress = async (
   date: string,
   userId: string,
+  difficulty: Difficulty,
   activeRuleIds: readonly string[]
 ): Promise<GameProgress | null> => {
-  const saved = parseSavedState(await redis.get(stateKey(date, userId)));
+  const saved = parseSavedState(
+    await redis.get(stateKey(date, userId, difficulty))
+  );
   if (!saved) {
     return null;
   }
@@ -119,34 +138,41 @@ const readProgress = async (
   };
 };
 
-const readStats = async (userId: string): Promise<GameStats | null> =>
-  parseStats(await redis.get(statsKey(userId)));
+const readStats = async (
+  userId: string,
+  difficulty: Difficulty
+): Promise<GameStats | null> =>
+  parseStats(await redis.get(statsKey(userId, difficulty)));
 
-const writeStats = async (userId: string, stats: GameStats): Promise<void> => {
-  await redis.set(statsKey(userId), JSON.stringify(stats));
+const writeStats = async (
+  userId: string,
+  difficulty: Difficulty,
+  stats: GameStats
+): Promise<void> => {
+  await redis.set(statsKey(userId, difficulty), JSON.stringify(stats));
 };
 
-export const game = new Hono();
+const buildChallenge = async (
+  date: string,
+  userId: string,
+  difficulty: Difficulty
+): Promise<DailyChallenge> => {
+  const puzzle = dailyGame(date, difficulty);
+  const progress = await readProgress(
+    date,
+    userId,
+    difficulty,
+    puzzle.activeRuleIds
+  );
 
-game.get('/daily', async (c) => {
-  const date = utcDate();
-  const puzzle = dailyGame(date);
-  const userId = context.userId;
-  const progress = userId
-    ? await readProgress(date, userId, puzzle.activeRuleIds)
-    : null;
-
-  let stats: GameStats | null = null;
-  if (userId) {
-    stats = await readStats(userId);
-    if (progress?.solved && !stats) {
-      stats = advanceStats(null, date);
-      await writeStats(userId, stats);
-    }
+  let stats = await readStats(userId, difficulty);
+  if (progress?.solved && !stats) {
+    stats = advanceStats(null, date);
+    await writeStats(userId, difficulty, stats);
   }
 
-  const response: DailyResponse = {
-    date,
+  return {
+    difficulty,
     ruleCount: puzzle.ruleCount,
     pass: puzzle.pass,
     fail: puzzle.fail,
@@ -154,7 +180,34 @@ game.get('/daily', async (c) => {
     progress,
     stats,
   };
+};
 
+export const game = new Hono();
+
+game.get('/daily', async (c) => {
+  const date = utcDate();
+  const userId = context.userId;
+
+  const challenges = userId
+    ? await Promise.all(
+        DIFFICULTIES.map((difficulty) =>
+          buildChallenge(date, userId, difficulty)
+        )
+      )
+    : DIFFICULTIES.map((difficulty) => {
+        const puzzle = dailyGame(date, difficulty);
+        return {
+          difficulty,
+          ruleCount: puzzle.ruleCount,
+          pass: puzzle.pass,
+          fail: puzzle.fail,
+          cards: puzzle.cards,
+          progress: null,
+          stats: null,
+        } satisfies DailyChallenge;
+      });
+
+  const response: DailyResponse = { date, challenges };
   return c.json<DailyResponse>(response);
 });
 
@@ -169,7 +222,7 @@ game.post('/guess', async (c) => {
     return c.json({ error: 'The daily puzzle has changed. Reload.' }, 409);
   }
 
-  const puzzle = dailyGame(today);
+  const puzzle = dailyGame(today, payload.difficulty);
   const cardIds = new Set(puzzle.cards.map((card) => card.id));
   const uniqueIds = new Set(payload.cardIds);
   if (
@@ -187,17 +240,18 @@ game.post('/guess', async (c) => {
   let stats: GameStats | null = null;
 
   if (userId) {
-    const key = stateKey(today, userId);
+    const key = stateKey(today, userId, payload.difficulty);
     const saved = parseSavedState(await redis.get(key));
-    stats = await readStats(userId);
+    stats = await readStats(userId, payload.difficulty);
 
     if (saved?.solved) {
       if (!stats) {
         stats = advanceStats(null, today);
-        await writeStats(userId, stats);
+        await writeStats(userId, payload.difficulty, stats);
       }
 
       const response: GuessResponse = {
+        difficulty: payload.difficulty,
         correctCount: puzzle.ruleCount,
         solved: true,
         activeRuleIds: [...puzzle.activeRuleIds],
@@ -208,7 +262,7 @@ game.post('/guess', async (c) => {
 
     if (solved) {
       stats = advanceStats(stats, today);
-      await writeStats(userId, stats);
+      await writeStats(userId, payload.difficulty, stats);
     }
 
     const next: SavedState = {
@@ -220,6 +274,7 @@ game.post('/guess', async (c) => {
   }
 
   const response: GuessResponse = {
+    difficulty: payload.difficulty,
     correctCount,
     solved,
     activeRuleIds: solved ? [...puzzle.activeRuleIds] : [],

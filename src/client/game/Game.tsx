@@ -6,11 +6,17 @@ import {
   showToast,
 } from '@devvit/web/client';
 import { advanceStats } from '../../shared/game/stats';
-import type { DailyResponse, GameStats } from '../../shared/game/api';
+import type {
+  DailyChallenge,
+  DailyResponse,
+  Difficulty,
+  GameStats,
+} from '../../shared/game/api';
+import { DIFFICULTIES, DIFFICULTY_LABELS } from '../../shared/game/types';
 import {
+  dismissOnboarding,
   fetchDaily,
   isLoggedIn,
-  dismissOnboarding,
   readLocalProgress,
   readLocalStats,
   readOnboardingDismissed,
@@ -26,6 +32,17 @@ type SampleColumnProps = {
   samples: string[];
   tone: 'pass' | 'fail';
 };
+
+type ChallengeState = {
+  selected: string[];
+  wrongAttempts: number;
+  solved: boolean;
+  activeRuleIds: string[];
+  feedback: string | null;
+  stats: GameStats | null;
+};
+
+type ChallengeStates = Record<Difficulty, ChallengeState>;
 
 const SampleColumn = ({ title, icon, samples, tone }: SampleColumnProps) => (
   <section className="panel p-4">
@@ -43,15 +60,59 @@ const SampleColumn = ({ title, icon, samples, tone }: SampleColumnProps) => (
   </section>
 );
 
+const findChallenge = (
+  data: DailyResponse,
+  difficulty: Difficulty
+): DailyChallenge => {
+  const challenge = data.challenges.find(
+    (item) => item.difficulty === difficulty
+  );
+  if (!challenge) {
+    throw new Error(`Missing ${difficulty} challenge`);
+  }
+  return challenge;
+};
+
+const buildStates = (
+  data: DailyResponse,
+  loggedIn: boolean
+): ChallengeStates => {
+  const stateFor = (challenge: DailyChallenge): ChallengeState => {
+    const progress =
+      challenge.progress ??
+      (loggedIn ? null : readLocalProgress(data.date, challenge.difficulty));
+    const localStats = loggedIn ? null : readLocalStats(challenge.difficulty);
+    const stats =
+      challenge.stats ??
+      localStats ??
+      (progress?.solved ? advanceStats(null, data.date) : null);
+
+    if (!loggedIn && stats && !localStats) {
+      writeLocalStats(challenge.difficulty, stats);
+    }
+
+    return {
+      selected: [],
+      wrongAttempts: progress?.wrongAttempts ?? 0,
+      solved: progress?.solved ?? false,
+      activeRuleIds: progress?.activeRuleIds ?? [],
+      feedback: null,
+      stats,
+    };
+  };
+
+  return {
+    easy: stateFor(findChallenge(data, 'easy')),
+    medium: stateFor(findChallenge(data, 'medium')),
+    hard: stateFor(findChallenge(data, 'hard')),
+  };
+};
+
 export const Game = () => {
   const [daily, setDaily] = useState<DailyResponse | null>(null);
+  const [states, setStates] = useState<ChallengeStates | null>(null);
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [wrongAttempts, setWrongAttempts] = useState(0);
-  const [solved, setSolved] = useState(false);
-  const [stats, setStats] = useState<GameStats | null>(null);
-  const [activeRuleIds, setActiveRuleIds] = useState<string[]>([]);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [shake, setShake] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -69,28 +130,11 @@ export const Game = () => {
         }
 
         const loggedIn = isLoggedIn();
-        const local = loggedIn ? null : readLocalProgress(data.date);
-        const localStats = loggedIn ? null : readLocalStats();
-        const progress = data.progress ?? local;
-        const playerStats =
-          data.stats ??
-          localStats ??
-          (progress?.solved ? advanceStats(null, data.date) : null);
         setDaily(data);
-        setStats(playerStats);
+        setStates(buildStates(data, loggedIn));
 
         if (!readOnboardingDismissed()) {
           setShowHelp(true);
-        }
-
-        if (!loggedIn && playerStats && !localStats) {
-          writeLocalStats(playerStats);
-        }
-
-        if (progress) {
-          setSolved(progress.solved);
-          setWrongAttempts(progress.wrongAttempts);
-          setActiveRuleIds(progress.activeRuleIds);
         }
       })
       .catch((error: unknown) => {
@@ -130,29 +174,35 @@ export const Game = () => {
     }
   }, [showHelp]);
 
-  useEffect(() => {
-    if (solved) {
-      resultHeadingRef.current?.focus();
-    }
-  }, [solved]);
+  const active = states?.[difficulty] ?? null;
+  const challenge = daily ? findChallenge(daily, difficulty) : null;
+  const activeRuleIds = active?.activeRuleIds;
+  const wrongAttempts = active?.wrongAttempts ?? 0;
+  const solved = active?.solved ?? false;
 
   const activeCards = useMemo(() => {
-    if (!daily) {
+    if (!challenge) {
       return [];
     }
 
-    const cardsById = new Map(daily.cards.map((card) => [card.id, card]));
-    return activeRuleIds.flatMap((id) => {
+    const cardsById = new Map(challenge.cards.map((card) => [card.id, card]));
+    return (activeRuleIds ?? []).flatMap((id) => {
       const card = cardsById.get(id);
       return card ? [card] : [];
     });
-  }, [daily, activeRuleIds]);
+  }, [challenge, activeRuleIds]);
 
   const attemptStrip = useMemo(() => {
     const capped = Math.min(wrongAttempts, 10);
     const overflow = wrongAttempts > 10 ? `+${wrongAttempts - 10}` : '';
     return `${'⬛'.repeat(capped)}${overflow}🟩`;
   }, [wrongAttempts]);
+
+  useEffect(() => {
+    if (solved) {
+      resultHeadingRef.current?.focus();
+    }
+  }, [solved]);
 
   const postUrl = context.postId
     ? `https://www.reddit.com/comments/${context.postId.replace(/^t3_/, '')}`
@@ -164,31 +214,91 @@ export const Game = () => {
     ? `Join r/${context.subredditName}`
     : null;
 
+  if (loadError) {
+    return (
+      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
+        <section className="panel w-full max-w-md p-6 text-center" role="alert">
+          <h1 className="font-kenney text-2xl">Could not load the puzzle</h1>
+          <p className="mt-2 text-sm text-[#5c564a]">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="kenney-button kenney-button--blue mt-5 w-full"
+          >
+            Try again
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  if (!daily || !states) {
+    return (
+      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 text-[#2b2a26]">
+        <p className="font-kenney text-lg" role="status">
+          Loading today's puzzle…
+        </p>
+      </main>
+    );
+  }
+
+  if (!challenge || !active) {
+    return null;
+  }
+
+  const updateActive = (patch: Partial<ChallengeState>) => {
+    setStates((current) => {
+      if (!current) {
+        return current;
+      }
+      return {
+        ...current,
+        [difficulty]: {
+          ...current[difficulty],
+          ...patch,
+        },
+      };
+    });
+  };
+
+  const switchDifficulty = (next: Difficulty) => {
+    if (next === difficulty) {
+      return;
+    }
+    play('tick');
+    setDifficulty(next);
+    setShake(false);
+  };
+
   const handleToggle = (id: string) => {
-    if (!daily || submitting) {
+    if (!active || submitting || active.solved) {
       return;
     }
 
-    if (!selected.includes(id) && selected.length >= daily.ruleCount) {
-      setFeedback('Deselect one rule before choosing another.');
+    if (
+      !active.selected.includes(id) &&
+      active.selected.length >= challenge.ruleCount
+    ) {
+      updateActive({
+        feedback: 'Deselect one rule before choosing another.',
+      });
       return;
     }
 
     play('tick');
-    setFeedback(null);
-    setSelected((current) => {
-      if (current.includes(id)) {
-        return current.filter((item) => item !== id);
-      }
-      if (current.length >= daily.ruleCount) {
-        return current;
-      }
-      return [...current, id];
-    });
+    const selected = active.selected.includes(id)
+      ? active.selected.filter((item) => item !== id)
+      : [...active.selected, id];
+    updateActive({ selected, feedback: null });
   };
 
   const handleSubmit = async () => {
-    if (!daily || selected.length !== daily.ruleCount || submitting) {
+    if (
+      !active ||
+      active.selected.length !== challenge.ruleCount ||
+      submitting ||
+      active.solved
+    ) {
       return;
     }
 
@@ -196,35 +306,38 @@ export const Game = () => {
     play('click');
 
     try {
-      const result = await submitGuess(daily.date, selected);
+      const result = await submitGuess(daily.date, difficulty, active.selected);
 
       if (result.solved) {
-        const nextStats = result.stats ?? advanceStats(stats, daily.date);
-        setSolved(true);
-        setStats(nextStats);
-        setActiveRuleIds(result.activeRuleIds);
-        setFeedback(null);
+        const nextStats =
+          result.stats ?? advanceStats(active.stats, daily.date);
+        updateActive({
+          solved: true,
+          stats: nextStats,
+          activeRuleIds: result.activeRuleIds,
+          feedback: null,
+        });
         play('success');
 
         if (!isLoggedIn()) {
-          writeLocalProgress(daily.date, {
+          writeLocalProgress(daily.date, difficulty, {
             solved: true,
-            wrongAttempts,
+            wrongAttempts: active.wrongAttempts,
             activeRuleIds: result.activeRuleIds,
           });
-          writeLocalStats(nextStats);
+          writeLocalStats(difficulty, nextStats);
         }
       } else {
-        const nextWrong = wrongAttempts + 1;
-        setWrongAttempts(nextWrong);
-        setFeedback(
-          `${result.correctCount} of ${daily.ruleCount} selected cards are part of the answer.`
-        );
+        const nextWrong = active.wrongAttempts + 1;
+        updateActive({
+          wrongAttempts: nextWrong,
+          feedback: `${result.correctCount} of ${challenge.ruleCount} selected cards are part of the answer.`,
+        });
         setShake(true);
         play('error');
 
         if (!isLoggedIn()) {
-          writeLocalProgress(daily.date, {
+          writeLocalProgress(daily.date, difficulty, {
             solved: false,
             wrongAttempts: nextWrong,
             activeRuleIds: [],
@@ -232,9 +345,12 @@ export const Game = () => {
         }
       }
     } catch (error) {
-      setFeedback(
-        error instanceof Error ? error.message : 'Could not submit the guess.'
-      );
+      updateActive({
+        feedback:
+          error instanceof Error
+            ? error.message
+            : 'Could not submit the guess.',
+      });
       play('error');
     } finally {
       setSubmitting(false);
@@ -242,20 +358,21 @@ export const Game = () => {
   };
 
   const handleShare = async () => {
-    if (!daily) {
+    if (!active) {
       return;
     }
 
-    const guessLabel = wrongAttempts === 1 ? 'wrong guess' : 'wrong guesses';
+    const guessLabel =
+      active.wrongAttempts === 1 ? 'wrong guess' : 'wrong guesses';
     const lines = [
-      `Passrules ${daily.date}`,
+      `Passrules ${daily.date} · ${DIFFICULTY_LABELS[difficulty]}`,
       attemptStrip,
-      `${daily.ruleCount} rules · ${wrongAttempts} ${guessLabel}`,
+      `${challenge.ruleCount} rules · ${active.wrongAttempts} ${guessLabel}`,
     ];
 
-    if (stats) {
+    if (active.stats) {
       lines.push(
-        `🔥 ${stats.currentStreak}-day streak · Best ${stats.maxStreak} · Solved ${stats.solvedCount}`
+        `🔥 ${active.stats.currentStreak}-day streak · Best ${active.stats.maxStreak} · Solved ${active.stats.solvedCount}`
       );
     }
     if (postUrl) {
@@ -292,36 +409,14 @@ export const Game = () => {
     }
   };
 
-  if (loadError) {
-    return (
-      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 py-8 text-[#2b2a26]">
-        <section className="panel w-full max-w-md p-6 text-center" role="alert">
-          <h1 className="font-kenney text-2xl">Could not load the puzzle</h1>
-          <p className="mt-2 text-sm text-[#5c564a]">{loadError}</p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="kenney-button kenney-button--blue mt-5 w-full"
-          >
-            Try again
-          </button>
-        </section>
-      </main>
-    );
-  }
-
-  if (!daily) {
-    return (
-      <main className="app-shell flex items-center justify-center bg-[#f2ede2] px-4 text-[#2b2a26]">
-        <p className="font-kenney text-lg" role="status">
-          Loading today's puzzle…
-        </p>
-      </main>
-    );
-  }
-
+  const atLimit = active
+    ? active.selected.length === challenge.ruleCount
+    : false;
   const canSubmit =
-    !submitting && !solved && selected.length === daily.ruleCount;
+    !submitting &&
+    !solved &&
+    active !== null &&
+    active.selected.length === challenge.ruleCount;
 
   return (
     <main className="app-shell bg-[#f2ede2] px-4 py-6 text-[#2b2a26] sm:px-6">
@@ -355,23 +450,47 @@ export const Game = () => {
           </div>
         </header>
 
+        <div
+          role="group"
+          aria-label="Difficulty"
+          className="flex flex-wrap gap-2"
+        >
+          {DIFFICULTIES.map((id) => {
+            const tabState = states[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={difficulty === id}
+                aria-label={`${DIFFICULTY_LABELS[id]}${tabState.solved ? ', solved' : ''}`}
+                disabled={submitting}
+                onClick={() => switchDifficulty(id)}
+                className="difficulty-tab"
+              >
+                {DIFFICULTY_LABELS[id]}
+                {tabState.solved ? ' ✓' : ''}
+              </button>
+            );
+          })}
+        </div>
+
         <p className="text-base leading-7 text-[#4b463d]">
           Every green password satisfies all{' '}
-          <strong>{daily.ruleCount} hidden rules</strong>. Every red password
-          breaks at least one.
+          <strong>{challenge.ruleCount} hidden rules</strong>. Every red
+          password breaks at least one.
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SampleColumn
             title="Passing"
             icon="/assets/kenney/icons/check.png"
-            samples={daily.pass}
+            samples={challenge.pass}
             tone="pass"
           />
           <SampleColumn
             title="Failing"
             icon="/assets/kenney/icons/cross.png"
-            samples={daily.fail}
+            samples={challenge.fail}
             tone="fail"
           />
         </div>
@@ -397,13 +516,14 @@ export const Game = () => {
               {attemptStrip}
             </p>
             <p className="mt-1 text-base text-[#4b463d]">
-              {daily.ruleCount} rules · {wrongAttempts} wrong{' '}
-              {wrongAttempts === 1 ? 'guess' : 'guesses'}
+              {DIFFICULTY_LABELS[difficulty]} · {challenge.ruleCount} rules ·{' '}
+              {active.wrongAttempts} wrong{' '}
+              {active.wrongAttempts === 1 ? 'guess' : 'guesses'}
             </p>
-            {stats ? (
+            {active.stats ? (
               <p className="mt-1 text-sm text-[#625b4d]">
-                🔥 {stats.currentStreak}-day streak · Best {stats.maxStreak} ·{' '}
-                Solved {stats.solvedCount}
+                🔥 {active.stats.currentStreak}-day streak · Best{' '}
+                {active.stats.maxStreak} · Solved {active.stats.solvedCount}
               </p>
             ) : null}
             <ul className="mt-5 space-y-2 text-left">
@@ -448,25 +568,26 @@ export const Game = () => {
           <section className="panel p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-kenney text-lg">
-                Select {daily.ruleCount} rules
+                Select {challenge.ruleCount} rules
               </h2>
               <span className="text-sm font-semibold text-[#625b4d]">
-                {selected.length}/{daily.ruleCount}
+                {active.selected.length}/{challenge.ruleCount}
               </span>
             </div>
 
             <div
               className={`mt-4 grid gap-3 sm:grid-cols-2 ${shake ? 'shake' : ''}`}
             >
-              {daily.cards.map((card) => {
-                const isSelected = selected.includes(card.id);
+              {challenge.cards.map((card) => {
+                const isSelected = active.selected.includes(card.id);
+                const isDisabled = submitting || (!isSelected && atLimit);
 
                 return (
                   <button
                     key={card.id}
                     type="button"
                     aria-pressed={isSelected}
-                    disabled={submitting}
+                    disabled={isDisabled}
                     onClick={() => handleToggle(card.id)}
                     className="rule-card"
                   >
@@ -477,24 +598,24 @@ export const Game = () => {
             </div>
 
             <p className="mt-3 text-sm leading-6 text-[#625b4d]">
-              Some cards are decoys. Select exactly {daily.ruleCount} rules that
-              explain all ten samples. Wrong guesses show how many picks are
-              part of the answer; keep trying.
+              Some cards are decoys. Select exactly {challenge.ruleCount} rules
+              that explain all ten samples. Wrong guesses show how many picks
+              are part of the answer; keep trying.
             </p>
 
-            {feedback ? (
+            {active.feedback ? (
               <p
                 role="status"
                 aria-live="polite"
                 className="mt-4 rounded-lg border-2 border-[#f0d6a8] bg-[#fff4e5] px-3 py-2 text-base font-semibold text-[#744000]"
               >
-                {feedback}
+                {active.feedback}
               </p>
             ) : null}
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm font-semibold uppercase tracking-[0.1em] text-[#625b4d]">
-                Wrong guesses: {wrongAttempts}
+                Wrong guesses: {active.wrongAttempts}
               </span>
               <button
                 type="button"
@@ -527,6 +648,9 @@ export const Game = () => {
           <h2 id="how-to-play-title" className="text-2xl font-bold">
             How to play
           </h2>
+          <p className="mt-2 text-sm leading-6 text-[#625b4d]">
+            Three challenges every day: Easy, Medium, and Hard. Switch anytime.
+          </p>
           <ol className="mt-4 space-y-3 text-base leading-6 text-[#4b463d]">
             <li>
               <strong className="text-[#14532d]">Green</strong> passwords
@@ -535,7 +659,7 @@ export const Game = () => {
               least one.
             </li>
             <li>
-              Pick exactly {daily.ruleCount} rule cards that explain all ten
+              Pick exactly {challenge.ruleCount} rule cards that explain all ten
               samples. Some cards are decoys.
             </li>
             <li>

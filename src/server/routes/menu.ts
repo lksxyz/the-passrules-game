@@ -3,6 +3,7 @@ import type { UiResponse } from '@devvit/web/shared';
 import { context, redis } from '@devvit/web/server';
 import { createPost } from '../core/post';
 import { stateKey, statsKey, utcDate } from '../core/state';
+import { DIFFICULTIES } from '../../shared/game/types';
 
 export const menu = new Hono();
 
@@ -37,8 +38,10 @@ menu.post('/reset-demo', async (c) => {
   }
 
   const date = utcDate();
-  await redis.del(stateKey(date, userId));
-  await redis.del(statsKey(userId));
+  for (const difficulty of DIFFICULTIES) {
+    await redis.del(stateKey(date, userId, difficulty));
+    await redis.del(statsKey(userId, difficulty));
+  }
 
   return c.json<UiResponse>(
     { showToast: 'Demo progress reset. Reload the post.' },

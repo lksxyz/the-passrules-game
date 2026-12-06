@@ -11,15 +11,15 @@
 
 **Name:** Passrules
 
-**Tagline:** Ten passwords. Five pass, five fail. Find the hidden rules.
+**Tagline:** Three daily challenges. Ten passwords each. Find the hidden rules.
 
 **Short description:**
-Passrules is a daily deduction puzzle. Every UTC day gives five passing and five failing passwords, plus a set of candidate rule cards. Some cards are decoys. Pick exactly the rules that explain all ten samples.
+Passrules is a daily deduction puzzle with three challenges every UTC day: Easy, Medium, and Hard. Each challenge gives five passing and five failing passwords, plus candidate rule cards. Some cards are decoys. Pick exactly the rules that explain all ten samples.
 
 **Long description:**
-Passrules is a bite-sized daily game for Reddit. Read the patterns behind ten passwords, then select the hidden rules that separate the passing ones from the failing ones.
+Passrules is a bite-sized daily game for Reddit. Three challenges every day — Easy, Medium, and Hard — each with ten passwords. Read the patterns, then select the hidden rules that separate the passing ones from the failing ones.
 
-Each puzzle is deterministic and fair: every decoy is contradicted by a passing sample, so the data can disprove it. Wrong guesses tell you how many picks are part of the answer without revealing which ones. Finish the day, keep a streak, and share a spoiler-free result. Comments and the subreddit are one tap away.
+Each puzzle is deterministic and fair: every decoy is contradicted by a passing sample, so the data can disprove it. Wrong guesses tell you how many picks are part of the answer without revealing which ones. Finish a challenge, keep its streak, and share a spoiler-free result. Comments and the subreddit are one tap away.
 
 A new puzzle is available at 00:00 UTC.
 
@@ -36,14 +36,14 @@ Create it after uploading with the subreddit moderator menu item **Create a new 
 ## Demo video script (60–90 seconds)
 
 1. **0:00** Splash: Passrules title, instruction, Play.
-2. **0:04** Game: green and red sample columns; briefly show the first-run How to play dialog.
+2. **0:04** Game: Easy/Medium/Hard tabs, green and red sample columns; briefly show the first-run How to play dialog.
 3. **0:12** Read two patterns aloud: for example, “every green password has a symbol” and “every red one breaks at least one”.
 4. **0:20** Select N rule cards, including one decoy, and submit. Show the count-only feedback.
 5. **0:30** Adjust the selection, submit again, and solve.
 6. **0:38** Result: attempt strip, streak, Best, solved count, revealed rules.
 7. **0:46** Press **Share result**; show the native share sheet or copied text.
 8. **0:54** Open **Discuss today’s puzzle**; show comments.
-9. **1:00** Mention the subreddit link and 00:00 UTC reset.
+9. **1:00** Switch tabs to show independent progress, then mention the subreddit link and 00:00 UTC reset.
 
 ## Reset between takes
 
@@ -86,10 +86,11 @@ The puzzle itself stays fixed per UTC date.
 - **Delightful UX:** three-step first-run dialog, immediate samples, one-screen play.
 - **Polish:** accessible contrast, keyboard focus, responsive layout, sound toggle, clear result.
 - **Reddit-y:** native share sheet, post comments, subreddit link, daily UTC loop.
-- **Daily content:** deterministic date-seeded rules, 3–5 rules, 5 pass + 5 fail, four fair decoys, streaks.
+- **Daily content:** three deterministic challenges per date, 3/4/5 rules, 5 pass + 5 fail each, four fair decoys, per-difficulty streaks.
 
 ## Known limitations
 
 - Anonymous progress is local to the device; it does not sync after login.
+- Progress, streaks, and reset are per difficulty.
 - Subscribe is a subreddit link, not an API subscribe, because the app is unapproved/private and the API would attribute the action to the app owner.
 - Real-device share-sheet and safe-area behavior still need a phone playtest.

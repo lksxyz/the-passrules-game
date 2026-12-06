@@ -46,6 +46,6 @@
     "build": "vite build"
   },
   "dev": {
-    "subreddit": "the_passrules_gam_dev"
+    "subreddit": "passrules_game_dev"
   }
 }

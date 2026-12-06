@@ -1,16 +1,19 @@
 import { context } from '@devvit/web/client';
 import type {
   DailyResponse,
+  Difficulty,
   GameProgress,
   GameStats,
   GuessResponse,
 } from '../../shared/game/api';
 
 const MUTED_KEY = 'passrules:muted';
-const STATS_KEY = 'passrules:stats';
 const ONBOARDED_KEY = 'passrules:onboarded';
 
-const stateKey = (date: string): string => `passrules:state:${date}`;
+const stateKey = (date: string, difficulty: Difficulty): string =>
+  `passrules:state:${date}:${difficulty}`;
+const statsKey = (difficulty: Difficulty): string =>
+  `passrules:stats:${difficulty}`;
 
 const parseProgress = (raw: string): GameProgress | null => {
   try {
@@ -63,12 +66,13 @@ export const fetchDaily = async (): Promise<DailyResponse> => {
 
 export const submitGuess = async (
   date: string,
+  difficulty: Difficulty,
   cardIds: string[]
 ): Promise<GuessResponse> => {
   const response = await fetch('/api/guess', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ date, cardIds }),
+    body: JSON.stringify({ date, difficulty, cardIds }),
   });
 
   if (!response.ok) {
@@ -124,9 +128,12 @@ const parseStats = (raw: string): GameStats | null => {
   }
 };
 
-export const readLocalProgress = (date: string): GameProgress | null => {
+export const readLocalProgress = (
+  date: string,
+  difficulty: Difficulty
+): GameProgress | null => {
   try {
-    const raw = localStorage.getItem(stateKey(date));
+    const raw = localStorage.getItem(stateKey(date, difficulty));
     return raw ? parseProgress(raw) : null;
   } catch {
     return null;
@@ -135,27 +142,31 @@ export const readLocalProgress = (date: string): GameProgress | null => {
 
 export const writeLocalProgress = (
   date: string,
+  difficulty: Difficulty,
   progress: GameProgress
 ): void => {
   try {
-    localStorage.setItem(stateKey(date), JSON.stringify(progress));
+    localStorage.setItem(stateKey(date, difficulty), JSON.stringify(progress));
   } catch {
     // Storage can be unavailable in restricted iframes.
   }
 };
 
-export const readLocalStats = (): GameStats | null => {
+export const readLocalStats = (difficulty: Difficulty): GameStats | null => {
   try {
-    const raw = localStorage.getItem(STATS_KEY);
+    const raw = localStorage.getItem(statsKey(difficulty));
     return raw ? parseStats(raw) : null;
   } catch {
     return null;
   }
 };
 
-export const writeLocalStats = (stats: GameStats): void => {
+export const writeLocalStats = (
+  difficulty: Difficulty,
+  stats: GameStats
+): void => {
   try {
-    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    localStorage.setItem(statsKey(difficulty), JSON.stringify(stats));
   } catch {
     // Storage can be unavailable in restricted iframes.
   }

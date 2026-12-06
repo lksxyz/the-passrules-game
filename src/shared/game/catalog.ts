@@ -1,6 +1,6 @@
 import type { Rng } from './random';
 import { nextInt, pickOne, shuffle } from './random';
-import type { Rule } from './types';
+import type { Difficulty, Rule } from './types';
 
 type Tier = 'easy' | 'medium' | 'hard';
 
@@ -149,25 +149,42 @@ const MEDIUM_TEMPLATES = TEMPLATES.filter(
 );
 const HARD_TEMPLATES = TEMPLATES.filter((template) => template.tier === 'hard');
 
-export const createRuleSet = (rng: Rng, count: number): Rule[] => {
+const COMPOSITIONS: Record<
+  Difficulty,
+  { easy: number; medium: number; hard: number }
+> = {
+  easy: { easy: 2, medium: 1, hard: 0 },
+  medium: { easy: 1, medium: 2, hard: 1 },
+  hard: { easy: 1, medium: 1, hard: 3 },
+};
+
+export const createRuleSet = (rng: Rng, difficulty: Difficulty): Rule[] => {
+  const composition = COMPOSITIONS[difficulty];
   const chosen: RuleTemplate[] = [
-    pickOne(EASY_TEMPLATES, rng),
-    pickOne(MEDIUM_TEMPLATES, rng),
-    pickOne(HARD_TEMPLATES, rng),
+    ...shuffle(EASY_TEMPLATES, rng).slice(0, composition.easy),
+    ...shuffle(MEDIUM_TEMPLATES, rng).slice(0, composition.medium),
+    ...shuffle(HARD_TEMPLATES, rng).slice(0, composition.hard),
   ];
-  const remaining = shuffle(
-    TEMPLATES.filter((template) => !chosen.includes(template)),
-    rng
-  ).slice(0, count - 3);
-  chosen.push(...remaining);
+
   return shuffle(chosen, rng).map((template) => template.build(rng));
 };
 
-export const createPresetRules = (): Rule[] => [
-  minLength(8),
-  hasUppercase(),
-  hasSymbol(),
-];
+export const createPresetRules = (difficulty: Difficulty): Rule[] => {
+  switch (difficulty) {
+    case 'easy':
+      return [minLength(8), hasLowercase(), hasUppercase()];
+    case 'medium':
+      return [minLength(8), hasUppercase(), hasDigit(), hasSymbol()];
+    case 'hard':
+      return [
+        minLength(8),
+        hasUppercase(),
+        hasSymbol(),
+        minSymbols(2),
+        endsWithDigit(),
+      ];
+  }
+};
 
 export const createDecoyCandidates = (rng: Rng): Rule[] => {
   const candidates = TEMPLATES.map((template) => template.build(rng));

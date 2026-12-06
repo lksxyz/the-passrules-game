@@ -5,8 +5,14 @@ import {
   createPresetRules,
   createRuleSet,
 } from './catalog';
-import { createRng, nextInt, shuffle } from './random';
-import type { CheckResult, DailyCard, DailySamples, Rule } from './types';
+import { createRng, shuffle } from './random';
+import type {
+  CheckResult,
+  DailyCard,
+  DailySamples,
+  Difficulty,
+  Rule,
+} from './types';
 
 const MIN_SAMPLES = 5;
 const DECOY_COUNT = 4;
@@ -18,6 +24,7 @@ const MONTH_LENGTHS: readonly number[] = [
 
 export type DailyGame = {
   date: string;
+  difficulty: Difficulty;
   ruleCount: number;
   pass: string[];
   fail: string[];
@@ -85,23 +92,26 @@ const isFeasible = (rules: readonly Rule[]): boolean => {
   );
 };
 
-const selectRules = (date: string): Rule[] => {
-  const rng = createRng(`${date}:rules`);
-  const count = 3 + nextInt(rng, 3);
+const selectRules = (date: string, difficulty: Difficulty): Rule[] => {
+  const rng = createRng(`${date}:${difficulty}:rules`);
 
   for (let attempt = 0; attempt < MAX_SELECTION_ATTEMPTS; attempt += 1) {
-    const rules = createRuleSet(rng, count);
+    const rules = createRuleSet(rng, difficulty);
     if (isFeasible(rules)) {
       return rules;
     }
   }
 
-  return createPresetRules();
+  return createPresetRules(difficulty);
 };
 
-const selectSamples = (date: string, rules: readonly Rule[]): DailySamples => {
+const selectSamples = (
+  date: string,
+  difficulty: Difficulty,
+  rules: readonly Rule[]
+): DailySamples => {
   const { passing, failing } = partitionCandidates(rules);
-  const rng = createRng(`${date}:samples`);
+  const rng = createRng(`${date}:${difficulty}:samples`);
   const pass = shuffle(passing, rng).slice(0, MIN_SAMPLES);
   const shuffledFailing = shuffle(failing, rng);
   const covered = new Set<string>();
@@ -140,10 +150,11 @@ const selectSamples = (date: string, rules: readonly Rule[]): DailySamples => {
 
 const buildCards = (
   date: string,
+  difficulty: Difficulty,
   rules: readonly Rule[],
   passingSamples: readonly string[]
 ): { cards: DailyCard[]; decoyRules: Rule[] } => {
-  const rng = createRng(`${date}:cards`);
+  const rng = createRng(`${date}:${difficulty}:cards`);
   const seen = new Set(rules.map((rule) => rule.id));
   const decoyRules: Rule[] = [];
 
@@ -170,20 +181,29 @@ const buildCards = (
 
   const cards = shuffle(
     [...rules, ...decoyRules],
-    createRng(`${date}:card-order`)
+    createRng(`${date}:${difficulty}:card-order`)
   ).map((rule) => ({ id: rule.id, description: rule.description }));
 
   return { cards, decoyRules };
 };
 
-export const dailyGame = (date: string): DailyGame => {
+export const dailyGame = (
+  date: string,
+  difficulty: Difficulty = 'medium'
+): DailyGame => {
   assertValidDate(date);
-  const rules = selectRules(date);
-  const samples = selectSamples(date, rules);
-  const { cards, decoyRules } = buildCards(date, rules, samples.pass);
+  const rules = selectRules(date, difficulty);
+  const samples = selectSamples(date, difficulty, rules);
+  const { cards, decoyRules } = buildCards(
+    date,
+    difficulty,
+    rules,
+    samples.pass
+  );
 
   return {
     date,
+    difficulty,
     ruleCount: rules.length,
     pass: samples.pass,
     fail: samples.fail,
@@ -193,9 +213,12 @@ export const dailyGame = (date: string): DailyGame => {
   };
 };
 
-export const rulesFor = (date: string): Rule[] => {
+export const rulesFor = (
+  date: string,
+  difficulty: Difficulty = 'medium'
+): Rule[] => {
   assertValidDate(date);
-  return selectRules(date);
+  return selectRules(date, difficulty);
 };
 
 export const checkPassword = (
@@ -213,7 +236,10 @@ export const checkPassword = (
   return { passed: failedRuleIds.length === 0, failedRuleIds };
 };
 
-export const dailySamples = (date: string): DailySamples => {
+export const dailySamples = (
+  date: string,
+  difficulty: Difficulty = 'medium'
+): DailySamples => {
   assertValidDate(date);
-  return selectSamples(date, selectRules(date));
+  return selectSamples(date, difficulty, selectRules(date, difficulty));
 };

@@ -1,6 +1,6 @@
 # Passrules
 
-A daily password-deduction game for Reddit. Each UTC day gives ten passwords — five pass every hidden rule, five break at least one — and players pick the rule cards that explain all ten.
+A daily password-deduction game for Reddit. Each UTC day has three challenges — Easy, Medium, and Hard. Each challenge gives ten passwords, five pass every hidden rule and five break at least one, and players pick the rule cards that explain all ten.
 
 Built with Devvit Web, React, Hono, Tailwind, and TypeScript.
 

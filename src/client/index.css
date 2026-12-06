@@ -157,6 +157,45 @@ button,
   outline-offset: 3px;
 }
 
+.difficulty-tab {
+  background: var(--panel);
+  border: 2px solid #cfc5b2;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #cabfa9;
+  color: #3a362e;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+  min-width: 5.5rem;
+  padding: 0.45rem 0.9rem;
+  transition:
+    background-color 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.difficulty-tab:active:not(:disabled) {
+  box-shadow: 0 1px 0 #cabfa9;
+  transform: translateY(1px) scale(0.98);
+}
+
+.difficulty-tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.difficulty-tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.difficulty-tab[aria-pressed='true'] {
+  background: #eaf2ff;
+  border-color: #2f6fdb;
+  box-shadow: 0 3px 0 #2f6fdb;
+  color: #1f3f7a;
+}
+
 .button-secondary {
   background: var(--panel);
   border: 2px solid #cfc5b2;
@@ -298,6 +337,14 @@ button,
   .button-secondary:hover {
     background: #fff8e8;
   }
+
+  .difficulty-tab:hover:not(:disabled) {
+    background: #fff8e8;
+  }
+
+  .difficulty-tab[aria-pressed='true']:hover {
+    background: #eaf2ff;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -308,14 +355,16 @@ button,
   .kenney-button,
   .rule-card,
   .sound-toggle,
-  .button-secondary {
+  .button-secondary,
+  .difficulty-tab {
     transition-duration: 0.01ms;
   }
 
   .kenney-button:active:not(:disabled),
   .rule-card:active:not(:disabled),
   .sound-toggle:active,
-  .button-secondary:active {
+  .button-secondary:active,
+  .difficulty-tab:active:not(:disabled) {
     transform: none;
   }
 
@@ -332,7 +381,8 @@ button,
   .kenney-button,
   .sound-toggle,
   .rule-card,
-  .button-secondary {
+  .button-secondary,
+  .difficulty-tab {
     background-image: none;
     border: 2px solid ButtonText;
     color: ButtonText;
@@ -343,7 +393,8 @@ button,
     background-color: ButtonFace;
   }
 
-  .rule-card[aria-pressed='true'] {
+  .rule-card[aria-pressed='true'],
+  .difficulty-tab[aria-pressed='true'] {
     border-color: Highlight;
     outline: 2px solid Highlight;
   }

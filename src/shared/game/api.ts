@@ -1,7 +1,7 @@
-import type { DailyCard } from './types';
+import type { DailyCard, Difficulty } from './types';
 import type { GameStats } from './stats';
 
-export type { DailyCard } from './types';
+export type { DailyCard, Difficulty } from './types';
 export type { GameStats } from './stats';
 
 export type GameProgress = {
@@ -10,8 +10,8 @@ export type GameProgress = {
   activeRuleIds: string[];
 };
 
-export type DailyResponse = {
-  date: string;
+export type DailyChallenge = {
+  difficulty: Difficulty;
   ruleCount: number;
   pass: string[];
   fail: string[];
@@ -20,12 +20,19 @@ export type DailyResponse = {
   stats: GameStats | null;
 };
 
+export type DailyResponse = {
+  date: string;
+  challenges: DailyChallenge[];
+};
+
 export type GuessRequest = {
   date: string;
+  difficulty: Difficulty;
   cardIds: string[];
 };
 
 export type GuessResponse = {
+  difficulty: Difficulty;
   correctCount: number;
   solved: boolean;
   activeRuleIds: string[];
