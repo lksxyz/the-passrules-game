@@ -23,8 +23,8 @@
   "menu": {
     "items": [
       {
-        "label": "Create a new post",
-        "description": "Passrules daily puzzle post",
+        "label": "Today's puzzle post",
+        "description": "Create or open today's Passrules post",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
@@ -40,6 +40,14 @@
   },
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "0 0 * * *"
+      }
+    }
   },
   "scripts": {
     "dev": "vite build --watch",

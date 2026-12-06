@@ -22,6 +22,7 @@ export type DailyChallenge = {
 
 export type DailyResponse = {
   date: string;
+  archived: boolean;
   challenges: DailyChallenge[];
 };
 

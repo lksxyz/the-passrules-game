@@ -31,7 +31,7 @@ Title:
 Passrules — Daily Password Puzzle
 ```
 
-Create it after uploading with the subreddit moderator menu item **Create a new post**. Make sure the post is public and the game loads in the expanded view.
+Create it after uploading with the subreddit moderator menu item **Today's puzzle post**. Make sure the post is public and the game loads in the expanded view.
 
 ## Demo video script (60–90 seconds)
 

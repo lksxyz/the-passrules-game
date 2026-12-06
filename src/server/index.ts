@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { createServer, getServerPort } from '@devvit/web/server';
 import { menu } from './routes/menu';
+import { schedulerRoutes } from './routes/scheduler';
 import { triggers } from './routes/triggers';
 import { game } from './routes/game';
 
@@ -9,6 +10,7 @@ const app = new Hono();
 const internal = new Hono();
 
 internal.route('/menu', menu);
+internal.route('/scheduler', schedulerRoutes);
 internal.route('/triggers', triggers);
 
 app.route('/api', game);

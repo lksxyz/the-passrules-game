@@ -15,7 +15,7 @@ A daily password-deduction game for Reddit. Each UTC day has three challenges â€
 4. Select exactly the required number of rule cards. Some cards are decoys; every decoy is contradicted by at least one passing password.
 5. Submit the guess. A wrong guess reports only how many selected cards are correct, not which ones.
 6. Solving reveals the rules and updates that difficulty's streak. Share the spoiler-free result, open the post comments, or visit the subreddit.
-7. A new puzzle is available at 00:00 UTC.
+7. A new post with the day's puzzle is published at 00:00 UTC. Older posts stay pinned to their game day.
 
 Login is optional. Anonymous progress is stored in the browser; signed-in progress and streaks are stored in Redis.
 
@@ -43,9 +43,10 @@ Built with Devvit Web, React, Hono, Tailwind, and TypeScript.
 - `src/client/game`: game screen, API client, and sound hook
 - `src/shared/game`: pure daily rule engine and API types
 - `src/server/routes/game.ts`: `GET /api/daily` and `POST /api/guess`
-- `src/server`: Hono server, menu actions, and triggers
+- `src/server/routes/scheduler.ts`: daily post task at 00:00 UTC
+- `src/server`: Hono server, menu actions, triggers, and the daily post scheduler
 - `public/assets/kenney`: Kenney UI sprites, font, and sounds (CC0)
-- `devvit.json`: Devvit entrypoints, menu items, and triggers
+- `devvit.json`: Devvit entrypoints, menu items, triggers, and the daily post cron
 
 ## Commands
 

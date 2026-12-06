@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context, redis } from '@devvit/web/server';
-import { createPost } from '../core/post';
+import { ensureDailyPost } from '../core/post';
 import { stateKey, statsKey, utcDate } from '../core/state';
 import { DIFFICULTIES } from '../../shared/game/types';
 
@@ -9,7 +9,7 @@ export const menu = new Hono();
 
 menu.post('/post-create', async (c) => {
   try {
-    const post = await createPost();
+    const post = await ensureDailyPost(utcDate());
 
     return c.json<UiResponse>(
       {

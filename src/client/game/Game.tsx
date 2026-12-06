@@ -309,8 +309,9 @@ export const Game = () => {
       const result = await submitGuess(daily.date, difficulty, active.selected);
 
       if (result.solved) {
-        const nextStats =
-          result.stats ?? advanceStats(active.stats, daily.date);
+        const nextStats = daily.archived
+          ? active.stats
+          : (result.stats ?? advanceStats(active.stats, daily.date));
         updateActive({
           solved: true,
           stats: nextStats,
@@ -325,7 +326,9 @@ export const Game = () => {
             wrongAttempts: active.wrongAttempts,
             activeRuleIds: result.activeRuleIds,
           });
-          writeLocalStats(difficulty, nextStats);
+          if (nextStats && !daily.archived) {
+            writeLocalStats(difficulty, nextStats);
+          }
         }
       } else {
         const nextWrong = active.wrongAttempts + 1;
@@ -425,7 +428,7 @@ export const Game = () => {
           <div>
             <h1 className="game-title">Passrules</h1>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#625b4d]">
-              Daily puzzle · {daily.date} UTC
+              {daily.archived ? 'Archive' : 'Daily puzzle'} · {daily.date} UTC
             </p>
           </div>
           <div className="flex items-center gap-2">
