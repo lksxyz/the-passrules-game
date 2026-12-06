@@ -17,6 +17,20 @@ describe('dailySamples', () => {
     );
   });
 
+  it('shows a failing witness for every active rule', () => {
+    assert(
+      property(dateArbitrary, (date) => {
+        const rules = rulesFor(date);
+        const { fail } = dailySamples(date);
+
+        for (const rule of rules) {
+          expect(fail.some((password) => !rule.test(password))).toBe(true);
+        }
+      }),
+      { numRuns: 200 }
+    );
+  });
+
   it('labels every sample correctly against the day rules', () => {
     assert(
       property(dateArbitrary, (date) => {

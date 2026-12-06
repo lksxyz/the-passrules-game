@@ -102,11 +102,40 @@ const selectRules = (date: string): Rule[] => {
 const selectSamples = (date: string, rules: readonly Rule[]): DailySamples => {
   const { passing, failing } = partitionCandidates(rules);
   const rng = createRng(`${date}:samples`);
+  const pass = shuffle(passing, rng).slice(0, MIN_SAMPLES);
+  const shuffledFailing = shuffle(failing, rng);
+  const covered = new Set<string>();
+  const fail: string[] = [];
 
-  return {
-    pass: shuffle(passing, rng).slice(0, MIN_SAMPLES),
-    fail: shuffle(failing, rng).slice(0, MIN_SAMPLES),
-  };
+  for (const password of shuffledFailing) {
+    if (fail.length === MIN_SAMPLES) {
+      break;
+    }
+
+    const coversUncoveredRule = rules.some(
+      (rule) => !covered.has(rule.id) && !rule.test(password)
+    );
+
+    if (coversUncoveredRule) {
+      fail.push(password);
+      for (const rule of rules) {
+        if (!rule.test(password)) {
+          covered.add(rule.id);
+        }
+      }
+    }
+  }
+
+  for (const password of shuffledFailing) {
+    if (fail.length === MIN_SAMPLES) {
+      break;
+    }
+    if (!fail.includes(password)) {
+      fail.push(password);
+    }
+  }
+
+  return { pass, fail };
 };
 
 const buildCards = (
